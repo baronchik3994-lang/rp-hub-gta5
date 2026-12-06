@@ -44,6 +44,22 @@ h1{font-size:2rem;margin-bottom:8px}
 .links{display:grid;gap:10px}
 .links a.btn{width:100%}
 .sep{height:1px;background:var(--line);margin:16px 0}
+/* ==== Раскладка с левым меню ==== */
+.layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;padding:24px 20px;align-items:start}
+.layout main{padding:0;max-width:none;margin:0}
+#side{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 48px);overflow:auto}
+#side .tab{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;padding:10px 12px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted);font:inherit;font-size:.9rem;text-align:left;cursor:pointer}
+#side .tab:hover{background:rgba(255,255,255,.05);color:#fff}
+#side .tab.active{background:#2a2350;color:#b9a8ff;border-color:#3a3170}
+main > section{display:none}
+main > section.active{display:block}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;padding-top:12px}
+  #side{position:static;flex-direction:row;overflow-x:auto;max-height:none}
+  #side .tab{width:auto;white-space:nowrap}
+}
+/* Ограничение для «Опыта игры» */
+textarea.no-resize{resize:none;min-height:110px;max-height:180px}
 </style>
 </head>
 <body>
@@ -52,8 +68,8 @@ h1{font-size:2rem;margin-bottom:8px}
 <header id="topbar">
   <div class="bar">
     <div class="logo"><svg class="i" data-icon="gamepad"></svg>RP-HUB</div>
-    <button data-go="home"><svg class="i" data-icon="home"></svg>Главная</button>
-    <button data-go="media"><svg class="i" data-icon="video"></svg>Медиа</button>
+    <button data-go="sec-ads"><svg class="i" data-icon="home"></svg>Главная</button>
+    <button data-go="sec-media"><svg class="i" data-icon="video"></svg>Медиа</button>
     <button id="openSocials"><svg class="i" data-icon="users"></svg>Соцсети автора</button>
     <span id="userBox" class="user hidden">
       <svg class="i" data-icon="user"></svg><span id="userName"></span>
@@ -66,22 +82,85 @@ h1{font-size:2rem;margin-bottom:8px}
   <button id="tab" aria-label="Панель"><svg class="i" data-icon="chevron"></svg></button>
 </header>
 
-<main>
-  <section id="home">
-    <h1>RP-HUB</h1>
-    <p class="sub">Всё для GTA 5 RP / Majestic в одном месте.</p>
-    <div class="card"><h3>Добро пожаловать</h3><p class="sub" style="margin:8px 0 0">Здесь появятся новости, гайды и материалы сообщества.</p></div>
-  </section>
+<div class="layout">
+  <aside id="side">
+    <button class="tab" data-go="sec-ads"><svg class="i" data-icon="clipboard"></svg>Анкеты</button>
+    <button class="tab" data-go="sec-my"><svg class="i" data-icon="inbox"></svg>Мои заявки <span id="myCount" class="badge hidden">0</span></button>
+    <button class="tab" data-go="sec-priv"><svg class="i" data-icon="idcard"></svg>Личный кабинет</button>
+    <button class="tab" data-go="sec-crm"><svg class="i" data-icon="crown"></svg>Кабинет Лидера</button>
+    <button class="tab" data-go="sec-media"><svg class="i" data-icon="video"></svg>Стримеры / Медиа</button>
+    <button class="tab" data-go="sec-fams"><svg class="i" data-icon="star"></svg>Топ семей</button>
+    <button class="tab" data-go="sec-plrs"><svg class="i" data-icon="trophy"></svg>Топ игроков</button>
+    <button class="tab" data-go="sec-calc"><svg class="i" data-icon="calculator"></svg>Калькулятор и Рынок</button>
+    <button class="tab" data-go="sec-bl"><svg class="i" data-icon="ban"></svg>ЧС Кидал</button>
+    <button class="tab" data-go="sec-rules"><svg class="i" data-icon="book"></svg>Правила</button>
+    <button class="tab" data-go="sec-rp"><svg class="i" data-icon="sparkles"></svg>Шпаргалка РП</button>
+    <button class="tab" data-go="sec-promo"><svg class="i" data-icon="ticket"></svg>Промокоды</button>
+    <button class="tab" data-go="sec-stats"><svg class="i" data-icon="chart"></svg>Статистика</button>
+    <button class="tab" data-go="sec-rev"><svg class="i" data-icon="message"></svg>Отзывы и Баги</button>
+    <button class="tab hidden" data-go="sec-adm"><svg class="i" data-icon="shield"></svg>Админ и Аудит</button>
+  </aside>
 
-  <section id="media">
-    <div class="card">
-      <h3>Медиа</h3>
-      <p id="mediaInfo" class="sub" style="margin:8px 0 12px">Войдите через Discord, чтобы проверить доступ.</p>
-      <a class="btn" href="https://discord.gg/QdAGRAJME" target="_blank" rel="noopener"><svg class="i i-fill" data-icon="discord"></svg>Наш Discord-сервер</a>
-    </div>
-  </section>
-</main>
+  <main>
+    <section id="sec-ads" class="active"><h1>Анкеты</h1><p class="sub">Активные анкеты и поиск напарника на 2 часа.</p><div class="card"><h3>Быстрый поиск напарника</h3><button class="btn" data-need="login" disabled>Создать на 2 часа</button></div></section>
 
+    <section id="sec-my"><h1>Мои заявки</h1><p class="sub">Входящие отклики и мои анкеты.</p><div class="card"><p class="sub" style="margin:0">Здесь будут отклики.</p></div></section>
+
+    <section id="sec-priv"><h1>Личный кабинет</h1><p class="sub">Пин-код и Единый паспорт.</p>
+      <div class="card"><h3>Вход по пин-коду</h3><input id="privPin" maxlength="4" placeholder="Пин-код" style="margin:10px 0"><button class="btn" id="privPinBtn">Войти</button></div>
+      <div class="card"><h3>Единый игровой паспорт</h3><textarea id="expField" class="no-resize" maxlength="300" placeholder="Опыт игры (до 300 символов)"></textarea><p class="sub" style="margin:6px 0 0"><span id="expCount">0</span>/300</p></div>
+    </section>
+
+    <section id="sec-crm"><h1>Кабинет Лидера</h1><p class="sub">Вход по пин-коду семьи.</p><div class="card"><input id="crmPin" maxlength="6" placeholder="Пин-код семьи" style="margin-bottom:10px"><button class="btn" id="crmPinBtn">Войти</button></div><div class="card"><h3>Ведомость в Discord</h3><button class="btn" data-need="login">Отправить</button></div></section>
+
+    <section id="sec-media"><h1>Стримеры / Медиа</h1><p class="sub">Добавление только с ролью @media или админу.</p>
+      <div class="card"><p id="mediaInfo" class="sub" style="margin:0">Войдите через Discord, чтобы проверить доступ.</p></div>
+      <div class="card"><a class="btn" href="https://discord.gg/QdAGRAJME" target="_blank" rel="noopener"><svg class="i i-fill" data-icon="discord"></svg>Наш Discord-сервер</a></div>
+    </section>
+
+    <section id="sec-fams"><h1>Топ семей</h1><p class="sub">Рейтинг активных семей.</p><div class="card"><p class="sub" style="margin:0">Таблица из Supabase.</p></div></section>
+
+    <section id="sec-plrs"><h1>Топ игроков</h1><p class="sub">Рейтинг и карма.</p><div class="card"><p class="sub" style="margin:0">Список из Supabase.</p></div></section>
+
+    <section id="sec-calc"><h1>Калькулятор и Рынок</h1><p class="sub">Перекуп, посты для ТП, рынок цен.</p>
+      <div class="card"><input id="calcBuy" type="number" placeholder="Цена покупки" style="margin:10px 0"><input id="calcSell" type="number" placeholder="Цена продажи"><p id="calcOut" class="sub" style="margin:10px 0 0">Прибыль: —</p></div>
+    </section>
+
+    <section id="sec-bl"><h1>ЧС Кидал</h1><p class="sub">Сливщики и кидалы с пруфами.</p><div class="card"><p class="sub" style="margin:0">Записи из Supabase.</p></div></section>
+
+    <section id="sec-rules"><h1>Правила</h1><p class="sub">Выберите сервер:</p>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px">
+        <button class="btn rule-tab active" data-rule="majestic" style="font-size:1rem;padding:14px 22px">Majestic RP</button>
+        <button class="btn rule-tab" data-rule="gta5rp" style="font-size:1rem;padding:14px 22px">GTA 5 RP</button>
+        <button class="btn rule-tab" data-rule="other" style="font-size:1rem;padding:14px 22px">Другие</button>
+      </div>
+      <div class="card rule-body" id="rule-majestic"><p class="sub" style="margin:0">Правила Majestic RP.</p></div>
+      <div class="card rule-body hidden" id="rule-gta5rp"><p class="sub" style="margin:0">Правила GTA 5 RP.</p></div>
+      <div class="card rule-body hidden" id="rule-other"><p class="sub" style="margin:0">Правила других проектов.</p></div>
+    </section>
+
+    <section id="sec-rp"><h1>Шпаргалка РП</h1><p class="sub">Отыгровки и тен-коды.</p>
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn rp-tab active" data-rp="gos">Гос</button>
+        <button class="btn rp-tab" data-rp="med">Медики</button>
+        <button class="btn rp-tab" data-rp="crime">Крайм</button>
+      </div>
+      <div class="card rp-body" id="rp-gos"><p class="sub" style="margin:0">Отыгровки Гос.</p></div>
+      <div class="card rp-body hidden" id="rp-med"><p class="sub" style="margin:0">Отыгровки Медиков.</p></div>
+      <div class="card rp-body hidden" id="rp-crime"><p class="sub" style="margin:0">Отыгровки Крайма.</p></div>
+    </section>
+
+    <section id="sec-promo"><h1>Промокоды</h1><p class="sub">Реферальные бонусы.</p><div class="card"><button class="btn" data-need="media" disabled>Добавить промокод</button></div></section>
+
+    <section id="sec-stats"><h1>Статистика</h1><p class="sub">Посещения и последние визиты, только просмотр.</p><div class="card"><p class="sub" style="margin:0">Данные из Supabase.</p></div></section>
+
+    <section id="sec-rev"><h1>Отзывы и Баги</h1><p class="sub">Форма отзыва или баг-репорта.</p>
+      <div class="card"><select id="revType" style="margin-bottom:10px"><option value="review">Отзыв</option><option value="bug">Баг-репорт</option></select><textarea id="revText" maxlength="1000" placeholder="Опишите проблему"></textarea><button class="btn" style="margin-top:10px" data-need="login">Отправить</button></div>
+    </section>
+
+    <section id="sec-adm"><h1>Админ и Аудит</h1><p class="sub">Жалобы, баги и журнал аудита.</p><div class="card"><p class="sub" style="margin:0">Только xatashi nomadied и baron_qer.</p></div></section>
+  </main>
+</div>
 <div id="modal">
   <div class="modal-box">
     <div class="modal-head">
@@ -102,7 +181,7 @@ h1{font-size:2rem;margin-bottom:8px}
 <script>
 /* ===== Конфигурация ===== */
 const SUPABASE_URL = 'https://fyjlacratzxlyabhjazn.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_OA_X6AugkjGccI0sLtwW-A_Kj8agmFm';
+const SUPABASE_KEY = 'sb_publishable_0A_X6AugkjGccI0sLtwN-A_Kj8agmFn';
 const GUILD_ID = '1575024546048909345';
 const MEDIA_ROLE_ID = '1575824145655140402';
 const ADMIN_TAGS = ['xatashi nomadied', 'baron_qer'];
@@ -141,12 +220,21 @@ topbar.addEventListener('mouseenter', openBar);
 topbar.addEventListener('mouseleave', closeBar);
 document.getElementById('tab').addEventListener('click', ()=> topbar.classList.toggle('open'));
 
-/* ===== Навигация ===== */
-document.querySelectorAll('[data-go]').forEach(b=>{
-  b.addEventListener('click', ()=>{
-    document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'});
-    closeBar();
+/* ===== Навигация по секциям ===== */
+const go = (id) => {
+  document.querySelectorAll('main > section').forEach(s=>{
+    s.classList.toggle('active', s.id === id);
   });
+  document.querySelectorAll('#side .tab').forEach(b=>{
+    b.classList.toggle('active', b.dataset.go === id);
+  });
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  closeBar();
+};
+
+document.querySelectorAll('[data-go]').forEach(b=>{
+  b.addEventListener('click', ()=> go(b.dataset.go));
 });
 
 /* ===== Окно «Соцсети автора» ===== */
