@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RP-HUB — Игровая экосистема GTA 5 RP</title>
+<script>const S=String.fromCharCode(47,47);document.write('<scr'+'ipt src="https:'+S+'cdn.jsdelivr'+'.net'+String.fromCharCode(47)+'npm'+String.fromCharCode(47)+'@supabase'+String.fromCharCode(47)+'supabase-js@2"></scr'+'ipt>');</script>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #131823; --panel-2: #1a2130; --border: #252f44;
+    --accent: #5865F2; --accent-hover: #4752c4; --green: #22c55e; --red: #ef4444;
+    --yellow: #eab308; --text: #f1f5f9; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background 0.25s; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 40; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+  .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }
+  .brand-fallback { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; }
+  .brand span { color: var(--accent); }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+  .btn:hover { border-color: var(--accent); background: #20293c; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #fca5a5; }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-gold { background: rgba(234, 179, 8, 0.15); border-color: var(--yellow); color: #fde047; }
+  .user-pill { display: flex; align-items: center; gap: 8px; background: var(--panel-2); border: 1px solid var(--border); padding: 4px 10px 4px 5px; border-radius: 999px; font-size: 13px; }
+  .user-pill img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
+  .badge-admin { background: var(--red); color: #fff; }
+  .badge-media { background: #a855f7; color: #fff; }
+  .dock-wrap { position: fixed; z-index: 80; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  .dock-panel { background: var(--panel); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.65); padding: 12px; display: flex; gap: 5px; }
+  .dock-toggle { position: absolute; background: var(--accent); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,0.5); transition: 0.15s; }
+  .dock-toggle:hover { background: var(--accent-hover); }
+  .dock-left { top: 64px; bottom: 0; left: 0; transform: translateX(-100%); }
+  .dock-left.open { transform: translateX(0); }
+  .dock-left .dock-panel { width: 245px; height: 100%; flex-direction: column; overflow-y: auto; border-left: none; border-bottom: none; }
+  .dock-left .dock-toggle { top: 50%; right: -28px; transform: translateY(-50%); width: 28px; height: 64px; border-radius: 0 10px 10px 0; }
+  .dock-right { top: 64px; bottom: 0; right: 0; transform: translateX(100%); }
+  .dock-right.open { transform: translateX(0); }
+  .dock-right .dock-panel { width: 245px; height: 100%; flex-direction: column; overflow-y: auto; border-right: none; border-bottom: none; }
+  .dock-right .dock-toggle { top: 50%; left: -28px; transform: translateY(-50%); width: 28px; height: 64px; border-radius: 10px 0 0 10px; }
+  .dock-top { top: 0; left: 0; right: 0; transform: translateY(-100%); }
+  .dock-top.open { transform: translateY(0); }
+  .dock-top .dock-panel { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; border-top: none; border-left: none; border-right: none; }
+  .dock-top .dock-toggle { bottom: -26px; left: 50%; transform: translateX(-50%); width: 74px; height: 26px; border-radius: 0 0 10px 10px; }
+  .dock-bottom { bottom: 0; left: 0; right: 0; transform: translateY(100%); }
+  .dock-bottom.open { transform: translateY(0); }
+  .dock-bottom .dock-panel { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; border-bottom: none; border-left: none; border-right: none; }
+  .dock-bottom .dock-toggle { top: -26px; left: 50%; transform: translateX(-50%); width: 74px; height: 26px; border-radius: 10px 10px 0 0; }
+  .nav-item { padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 9px; transition: 0.15s; white-space: nowrap; }
+  .nav-item:hover { background: var(--panel-2); color: var(--text); }
+  .nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+  main { flex: 1; padding: 28px 36px; max-width: 1220px; width: 100%; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .sec-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .sec-title { font-size: 22px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .tag { background: var(--panel-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; font-size: 12px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .form-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 75px; resize: vertical; }
+  .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .subtab { padding: 8px 15px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .subtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 460px; padding: 20px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .social-list { display: flex; flex-direction: column; gap: 10px; }
+  .timer-display { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--green); }
+  #pinLockScreen { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
+  #toast { position: fixed; bottom: 20px; right: 20px; background: var(--panel-2); border: 1px solid var(--accent); color: var(--text); padding: 12px 18px; border-radius: 10px; font-size: 14px; display: none; z-index: 200; }
+</style>
+</head>
+<body>
+
+<div id="authGateScreen" style="position:fixed;inset:0;background:var(--bg);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="modal" style="text-align:center;max-width:420px;">
+    <img src="logo.png" alt="RP-HUB" style="width:64px;height:64px;border-radius:14px;margin-bottom:12px;" onerror="this.style.display='none';">
+    <h2 style="margin-bottom:8px;">Добро пожаловать в RP-<span style="color:var(--accent);">HUB</span></h2>
+    <p class="muted" style="margin-bottom:18px;line-height:1.5;">Доступ к порталу закрыт для гостей. Чтобы просматривать анкеты, паспорта и разделы сайта, авторизуйтесь через Discord.</p>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:15px;" onclick="loginDiscord()">Войти через Discord</button>
+    <div style="margin-top:12px;">
+      <button class="btn" style="width:100%;justify-content:center;" onclick="go('discord'+'.gg'+String.fromCharCode(47)+'QdAGRAJME')">💬 Наш Discord-сервер</button>
+    </div>
+  </div>
+</div>
+
+<div id="pinLockScreen">
+  <div class="modal" style="text-align:center;">
+    <h3 style="margin-bottom:8px;">🔒 Доступ к RP-HUB защищён</h3>
+    <p class="muted" style="margin-bottom:14px;">Введите установленный PIN-код или пароль для входа</p>
+    <input type="password" id="pinUnlockInput" placeholder="Введите пароль..." style="text-align:center; margin-bottom:12px;" onkeydown="if(event.key==='Enter')checkPinUnlock()">
+    <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="checkPinUnlock()">Разблокировать</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="RP-HUB" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex';">
+    <div id="logoFallback" class="brand-fallback" style="display:none;">RP</div>
+    <div>RP-<span>HUB</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="go('discord'+'.gg'+String.fromCharCode(47)+'QdAGRAJME')">💬 Наш Discord</button>
+    <button class="btn btn-gold" onclick="go('www.donationalerts'+'.com'+String.fromCharCode(47)+'c'+String.fromCharCode(47)+'baron_qer')">💰 Поддержать</button>
+    <button class="btn" onclick="openModal('socialsModal')">🌐 Соцсети автора</button>
+    <div id="authArea"><button class="btn btn-primary" onclick="loginDiscord()">Войти через Discord</button></div>
+  </div>
+</header>
+
+<div id="dockWrap" class="dock-wrap dock-left" onmouseenter="openDock()" onmouseleave="closeDock()">
+  <button id="dockToggleBtn" class="dock-toggle" onclick="toggleDock()" title="Меню">❯</button>
+  <nav id="mainNav" class="dock-panel">
+    <div class="nav-item active" onclick="switchTab('resumes',this)">📋 Анкеты игроков</div>
+    <div class="nav-item" onclick="switchTab('apps',this)">📩 Мои заявки</div>
+    <div class="nav-item" onclick="switchTab('profile',this)">🪪 Личный кабинет</div>
+    <div class="nav-item" onclick="switchTab('leader',this)">👑 Кабинет Лидера</div>
+    <div class="nav-item" onclick="switchTab('media',this)">🎥 Стримеры / Медиа</div>
+    <div class="nav-item" onclick="switchTab('topfam',this)">🏆 Топ семей</div>
+    <div class="nav-item" onclick="switchTab('topplayers',this)">⭐ Топ игроков</div>
+    <div class="nav-item" onclick="switchTab('calc',this)">🧮 Калькулятор и Рынок</div>
+    <div class="nav-item" onclick="switchTab('blacklist',this)">⛔ ЧС Кидал</div>
+    <div class="nav-item" onclick="switchTab('rules',this)">📖 Правила</div>
+    <div class="nav-item" onclick="switchTab('rpterms',this)">🧠 Шпаргалка РП</div>
+    <div class="nav-item" onclick="switchTab('promos',this)">🎁 Промокоды</div>
+    <div class="nav-item" onclick="switchTab('events',this)">⚔️ Сборы / Капты</div>
+    <div class="nav-item" onclick="switchTab('timers',this)">⏱ Таймеры</div>
+    <div class="nav-item" onclick="switchTab('feedback',this)">🛠 Отзывы и Баги</div>
+    <div class="nav-item" onclick="switchTab('settings',this)">⚙️ Настройки</div>
+    <div class="nav-item" id="navAdmin" style="display:none;" onclick="switchTab('admin',this)">🛡 Админ-панель</div>
+  </nav>
+</div>
+
+<main>
+  <section id="sec-resumes" class="section active">
+    <div class="sec-header">
+      <div class="sec-title">📋 Анкеты игроков</div>
+      <select id="filterProject" style="width:auto;" onchange="renderAll()">
+        <option value="ALL">Все проекты</option>
+        <option value="Majestic RP">Majestic RP</option>
+        <option value="GTA 5 RP">GTA 5 RP</option>
+        <option value="Radmir RP">Radmir RP</option>
+        <option value="Arizona V">Arizona V</option>
+      </select>
+    </div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div>
+          <label>Проект</label>
+          <select id="resProject" onchange="updateServerSelect('resProject','resServer')">
+            <option value="Majestic RP">Majestic RP</option>
+            <option value="GTA 5 RP">GTA 5 RP</option>
+            <option value="Radmir RP">Radmir RP</option>
+            <option value="Arizona V">Arizona V</option>
+          </select>
+        </div>
+        <div>
+          <label>Сервер</label>
+          <select id="resServer"></select>
+        </div>
+        <div>
+          <label>Куда ищу вступление</label>
+          <select id="resOrgType" onchange="updateOrgSelect('resOrgType','resOrgNameWrap','resOrgName')">
+            <option value="Семья">В Семью</option>
+            <option value="Крайм фракция">В Крайм фракцию</option>
+            <option value="Гос. фракция">В Гос. фракцию</option>
+            <option value="Любая организация">Любая организация</option>
+          </select>
+        </div>
+        <div id="resOrgNameWrap" style="display:none;">
+          <label>Желаемая фракция</label>
+          <select id="resOrgName"></select>
+        </div>
+        <div><label>Игровой ник / Статик</label><input id="resNick" placeholder="Baronchik #12345"></div>
+        <div><label>Возраст / Прайм-тайм</label><input id="resPrime" placeholder="18 лет, 17:00 - 23:00 МСК"></div>
+        <div><label>Фотография / Скрин статистики (необяз.)</label><input type="file" id="resPhoto" accept="image/*" style="padding:6px;"></div>
+      </div>
+      <div style="margin-bottom:12px;"><label>О себе / Навыки / Опыт</label><textarea id="resDesc" placeholder="Опыт в семьях/фракциях, стрельба, откаты..."></textarea></div>
+      <button class="btn btn-primary" onclick="addResume()">Опубликовать анкету</button>
+    </div>
+    <div id="resumesList" class="grid"></div>
+  </section>
+  <section id="sec-apps" class="section">
+    <div class="sec-header"><div class="sec-title">📩 Мои заявки и отклики</div></div>
+    <div id="appsList" class="grid"></div>
+  </section>
+
+  <section id="sec-profile" class="section">
+    <div class="sec-header"><div class="sec-title">🪪 Единый игровой паспорт</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div>
+          <label>Основной проект</label>
+          <select id="profProject" onchange="updateServerSelect('profProject','profServer')">
+            <option value="Majestic RP">Majestic RP</option>
+            <option value="GTA 5 RP">GTA 5 RP</option>
+            <option value="Radmir RP">Radmir RP</option>
+            <option value="Arizona V">Arizona V</option>
+          </select>
+        </div>
+        <div>
+          <label>Сервер</label>
+          <select id="profServer"></select>
+        </div>
+        <div><label>Имя Фамилия | Static ID</label><input id="profNick" placeholder="Baron Qer | 1042"></div>
+        <div><label>Семья / Фракция</label><input id="profFam" placeholder="Nomadied"></div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Опыт игры и достижения</label><textarea id="profBio" placeholder="Расскажите о себе..."></textarea></div>
+      <button class="btn btn-primary" onclick="saveProfile()">Сохранить паспорт</button>
+    </div>
+    <div id="profilePreview" class="card"></div>
+  </section>
+
+  <section id="sec-leader" class="section">
+    <div class="sec-header"><div class="sec-title">👑 Кабинет Лидера (набор в семью / фракцию)</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div>
+          <label>Тип организации</label>
+          <select id="leadOrgType" onchange="updateLeaderOrgUI()">
+            <option value="Семья">Семья</option>
+            <option value="Крайм фракция">Крайм фракция</option>
+            <option value="Гос. фракция">Гос. фракция</option>
+          </select>
+        </div>
+        <div id="leadFamNameWrap">
+          <label>Название семьи</label>
+          <input id="leadName" placeholder="Например: Nomadied Family">
+        </div>
+        <div id="leadFracSelectWrap" style="display:none;">
+          <label>Выберите фракцию</label>
+          <select id="leadFracSelect"></select>
+        </div>
+        <div>
+          <label>Проект</label>
+          <select id="leadProject" onchange="updateServerSelect('leadProject','leadServer')">
+            <option value="Majestic RP">Majestic RP</option>
+            <option value="GTA 5 RP">GTA 5 RP</option>
+            <option value="Radmir RP">Radmir RP</option>
+            <option value="Arizona V">Arizona V</option>
+          </select>
+        </div>
+        <div>
+          <label>Сервер</label>
+          <select id="leadServer"></select>
+        </div>
+        <div>
+          <label>Направление</label>
+          <select id="leadType">
+            <option value="Крайм (Капты / ВЗМ / Аирдропы)">Крайм (Капты / ВЗМ / Аирдропы)</option>
+            <option value="Гос. структуры (FIB / LSPD / GOV / EMS)">Гос. структуры (FIB / LSPD / GOV / EMS)</option>
+            <option value="Фарм / Бизнесы / Перекуп">Фарм / Бизнесы / Перекуп</option>
+            <option value="Медиа / Контент-семья">Медиа / Контент-семья</option>
+            <option value="Универсальная (Крайм + Гос + Фарм)">Универсальная (Крайм + Гос + Фарм)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Требования к кандидатам</label><textarea id="leadReq" placeholder="Возраст 16+, микрофон, онлайн от 3 часов, откат стрельбы..."></textarea></div>
+      <button class="btn btn-primary" onclick="addFamily()">Разместить карточку</button>
+    </div>
+    <div id="familiesList" class="grid"></div>
+  </section>
+
+  <section id="sec-media" class="section">
+    <div class="sec-header"><div class="sec-title">🎥 Стримеры и Медиа-партнёры</div><span class="muted">Добавление доступно роли @media</span></div>
+    <div id="mediaFormBox" class="form-box" style="display:none;">
+      <div class="form-grid">
+        <div><label>Ник стримера</label><input id="medName" placeholder="baron_qer"></div>
+        <div><label>Платформа</label><select id="medPlat"><option>Twitch</option><option>YouTube</option><option>TikTok</option><option>Kick</option></select></div>
+        <div><label>Ссылка на канал</label><input id="medUrl" placeholder="Полная ссылка на канал"></div>
+        <div><label>Проект / Промокод</label><input id="medPromo" placeholder="Majestic • промо BARON"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addMedia()">Добавить канал</button>
+    </div>
+    <div id="mediaList" class="grid"></div>
+  </section>
+
+  <section id="sec-topfam" class="section">
+    <div class="sec-header"><div class="sec-title">🏆 Рейтинг семей и фракций</div></div>
+    <div id="topFamList" class="grid"></div>
+  </section>
+
+  <section id="sec-topplayers" class="section">
+    <div class="sec-header"><div class="sec-title">⭐ Топ игроков (заполнившие паспорт)</div></div>
+    <div id="topPlayersList" class="grid"></div>
+  </section>
+
+  <section id="sec-calc" class="section">
+    <div class="sec-header"><div class="sec-title">🧮 Калькулятор перекупа и рынок</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div><label>Цена покупки ($)</label><input type="number" id="calcBuy" value="1000000" oninput="calcProfit()"></div>
+        <div><label>Цена продажи ($)</label><input type="number" id="calcSell" value="1350000" oninput="calcProfit()"></div>
+        <div><label>Комиссия / налог (%)</label><input type="number" id="calcTax" value="5" oninput="calcProfit()"></div>
+      </div>
+      <div id="calcResult" style="font-size:18px;font-weight:700;color:var(--green);">Чистая прибыль: +282 500 $</div>
+    </div>
+  </section>
+  <section id="sec-blacklist" class="section">
+    <div class="sec-header"><div class="sec-title">⛔ Чёрный список (ЧС Кидал и сливщиков)</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div><label>Ник / Static ID / Discord нарушителя</label><input id="blTarget" placeholder="Scammer #99999 / user#0000"></div>
+        <div><label>Проект / Сервер</label><input id="blSrv" placeholder="Majestic RP"></div>
+        <div><label>Ссылка на доказательства (откат / скрин)</label><input id="blProof" placeholder="Ссылка на видео или скрин"></div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Причина внесения в ЧС</label><textarea id="blReason" placeholder="Слив склада, обман при обмене..."></textarea></div>
+      <button class="btn btn-danger" onclick="addBlacklist()">Добавить в ЧС</button>
+    </div>
+    <div id="blacklistList" class="grid"></div>
+  </section>
+
+  <section id="sec-rules" class="section">
+    <div class="sec-header"><div class="sec-title">📖 Основные правила RP-проектов</div></div>
+    <div class="subtabs">
+      <div class="subtab active" onclick="showRule('majestic',this)">Majestic RP</div>
+      <div class="subtab" onclick="showRule('gta5rp',this)">GTA 5 RP</div>
+      <div class="subtab" onclick="showRule('radmir',this)">Radmir RP</div>
+      <div class="subtab" onclick="showRule('arizonav',this)">Arizona V</div>
+    </div>
+    <div id="rulesContent" class="card" style="line-height:1.6;"></div>
+  </section>
+
+  <section id="sec-rpterms" class="section">
+    <div class="sec-header"><div class="sec-title">🧠 Шпаргалка РП-терминов</div></div>
+    <div class="grid">
+      <div class="card"><b>DM (DeathMatch)</b><p class="muted">Убийство или нанесение урона без веской IC-причины.</p></div>
+      <div class="card"><b>DB (DriveBy)</b><p class="muted">Убийство или наезд на игрока с помощью транспортного средства.</p></div>
+      <div class="card"><b>SK (SpawnKill)</b><p class="muted">Убийство игрока на месте его появления (титульный район / дом).</p></div>
+      <div class="card"><b>TK (TeamKill)</b><p class="muted">Убийство членов своей фракции или семьи.</p></div>
+      <div class="card"><b>PG (PowerGaming)</b><p class="muted">Превышение физических возможностей персонажа (1 в 3 без брони).</p></div>
+      <div class="card"><b>MG (MetaGaming)</b><p class="muted">Использование OOC (внеигровой) информации в IC (игровом) процессе.</p></div>
+      <div class="card"><b>RK (RevengeKill)</b><p class="muted">Возвращение на место смерти с целью мести.</p></div>
+      <div class="card"><b>OOC / IC</b><p class="muted">IC — внутриигровая информация; OOC — информация из реального мира.</p></div>
+    </div>
+  </section>
+
+  <section id="sec-promos" class="section">
+    <div class="sec-header"><div class="sec-title">🎁 Актуальные промокоды</div><span class="muted">Добавление доступно роли @media</span></div>
+    <div id="promoFormBox" class="form-box" style="display:none;">
+      <div class="form-grid">
+        <div><label>Проект</label><select id="prProject"><option>Majestic RP</option><option>GTA 5 RP</option><option>Radmir RP</option><option>Arizona V</option></select></div>
+        <div><label>Промокод</label><input id="prCode" placeholder="BARON"></div>
+        <div><label>Бонус</label><input id="prBonus" placeholder="$50.000 + Platinum VIP на 7 дней"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addPromo()">Добавить промокод</button>
+    </div>
+    <div id="promosList" class="grid"></div>
+  </section>
+
+  <section id="sec-events" class="section">
+    <div class="sec-header"><div class="sec-title">⚔️ Сборы / Капты / ВЗМ</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div><label>Событие</label><input id="evTitle" placeholder="Капт / ВЗМ / Аирдроп"></div>
+        <div><label>Время сбора (МСК)</label><input id="evTime" placeholder="19:45 МСК"></div>
+        <div><label>Место / Снаряжение</label><input id="evPlace" placeholder="Титул, тяжи + бинты"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addEvent()">Создать сбор</button>
+    </div>
+    <div id="eventsList" class="grid"></div>
+  </section>
+
+  <section id="sec-timers" class="section">
+    <div class="sec-header"><div class="sec-title">⏱ Таймеры активностей</div></div>
+    <div class="grid">
+      <div class="card">
+        <b>Откат угона / закладки (15 мин)</b>
+        <div id="t1" class="timer-display">15:00</div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="startTimer('t1',900)">Старт</button><button class="btn" onclick="resetTimer('t1',900)">Сброс</button></div>
+      </div>
+      <div class="card">
+        <b>Таймер ВЗМ / Аирдропа (30 мин)</b>
+        <div id="t2" class="timer-display">30:00</div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary" onclick="startTimer('t2',1800)">Старт</button><button class="btn" onclick="resetTimer('t2',1800)">Сброс</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-feedback" class="section">
+    <div class="sec-header"><div class="sec-title">🛠 Отзывы и сообщения о багах</div></div>
+    <div class="form-box">
+      <div class="form-grid">
+        <div><label>Тип обращения</label><select id="fbType"><option>Отзыв / Идея</option><option>Баг / Ошибка</option></select></div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Текст сообщения</label><textarea id="fbText" placeholder="Опишите идею или проблему..."></textarea></div>
+      <button class="btn btn-primary" onclick="addFeedback()">Отправить</button>
+    </div>
+    <div id="feedbackList" class="grid"></div>
+  </section>
+
+  <section id="sec-settings" class="section">
+    <div class="sec-header"><div class="sec-title">⚙️ Настройки портала</div></div>
+    <div class="grid">
+      <div class="card">
+        <b>🎨 Фон и тема оформления сайта</b>
+        <p class="muted">Выберите цветовую схему интерфейса:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <button class="btn" onclick="setTheme('default')">🌌 Тёмная</button>
+          <button class="btn" onclick="setTheme('oled')">🌑 Глубокий чёрный</button>
+          <button class="btn" onclick="setTheme('emerald')">🌲 Изумрудный графит</button>
+          <button class="btn" onclick="setTheme('crimson')">🍷 Бордовый неон</button>
+        </div>
+      </div>
+      <div class="card">
+        <b>🧭 Расположение выдвижного меню</b>
+        <p class="muted">С какой стороны экрана выезжает панель навигации:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <button class="btn" onclick="setDockPos('left')">⬅️ Слева</button>
+          <button class="btn" onclick="setDockPos('right')">➡️ Справа</button>
+          <button class="btn" onclick="setDockPos('top')">⬆️ Сверху</button>
+          <button class="btn" onclick="setDockPos('bottom')">⬇️ Снизу</button>
+        </div>
+      </div>
+      <div class="card">
+        <b>🔒 Локальный PIN-код / пароль на вход</b>
+        <p class="muted">Дополнительный пароль при открытии сайта в этом браузере:</p>
+        <input type="password" id="newPinInput" placeholder="Придумайте пароль или PIN..." style="margin-top:4px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <button class="btn btn-primary" onclick="savePinCode()">Установить пароль</button>
+          <button class="btn btn-danger" onclick="clearPinCode()">Снять пароль</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-admin" class="section">
+    <div class="sec-header"><div class="sec-title">🛡 Панель администратора</div></div>
+    <div class="card">
+      <p class="muted">Вы авторизованы как администратор RP-HUB. Во всех разделах вам доступны кнопки удаления любых записей.</p>
+      <div><button class="btn btn-primary" onclick="syncFromCloud(true)">🔄 Обновить данные из Supabase</button></div>
+    </div>
+  </section>
+</main>
+
+<div id="socialsModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('socialsModal')">
+  <div class="modal">
+    <div class="modal-head"><h3>🌐 Соцсети автора</h3><button class="btn" onclick="closeModal('socialsModal')">✕</button></div>
+    <div class="social-list">
+      <button class="btn btn-gold" onclick="go('www.donationalerts'+'.com'+String.fromCharCode(47)+'c'+String.fromCharCode(47)+'baron_qer')">💰 Поддержать (DonationAlerts)</button>
+      <button class="btn" onclick="go('www.twitch'+'.tv'+String.fromCharCode(47)+'baron_qer'+String.fromCharCode(47)+'about')">🟣 Twitch — baron_qer</button>
+      <button class="btn" onclick="go('t'+'.me'+String.fromCharCode(47)+'twich_anons')">✈️ Telegram — Анонсы и новости</button>
+      <button class="btn" onclick="go('www.youtube'+'.com'+String.fromCharCode(47)+'@user-baronchik')">🔴 YouTube — baronchik</button>
+      <button class="btn" onclick="go('www.tiktok'+'.com'+String.fromCharCode(47)+'@baronnevprime?_r=1&_t=ZP-961ciZJesqU')">🎵 TikTok — baronnevprime</button>
+      <button class="btn btn-primary" onclick="go('discord'+'.gg'+String.fromCharCode(47)+'QdAGRAJME')">💬 Официальный Discord RP-HUB</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+const SL = String.fromCharCode(47, 47);
+const S1 = String.fromCharCode(47);
+function go(u) { window.open('https:' + SL + u, '_blank'); }
+
+const SB_URL = 'https:' + SL + 'fyjlacretzxlyabhjozn.supabase' + '.co';
+const SB_KEY = 'sb_publishable_0A_X6AugkjGccI0sLtwN-A_Kj8agmFn';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+const ADMIN_TAGS = ['xatashi nomadied', 'baron_qer'];
+const GUILD_ID = '1575024546048909345';
+const MEDIA_ROLE_ID = '1575824145655140402';
+
+const SERVERS = {
+  'Majestic RP': ['New York', 'Detroit', 'Chicago', 'San Francisco', 'Atlanta', 'San Diego', 'Los Angeles', 'Miami', 'Las Vegas', 'Washington', 'Dallas', 'Boston', 'Houston', 'Seattle', 'Phoenix', 'Denver', 'Portland', 'Orlando', 'Cleveland'],
+  'GTA 5 RP': ['Downtown', 'Strawberry', 'Vinewood', 'Blackberry', 'Insquad', 'Sunrise', 'Rainbow', 'Richman', 'Eclipse', 'LaMesa', 'Burton', 'Rockford', 'Alta', 'Del Perro', 'Davis', 'Harmony', 'Redwood', 'Hawick', 'Grapeseed', 'Murrieta', 'Vespucci'],
+  'Radmir RP': ['Server #1', 'Server #2', 'Server #3'],
+  'Arizona V': ['Liberty', 'Milton']
+};
+
+const FRACTIONS = {
+  'Крайм фракция': ['The Families', 'The Ballas Gang', 'Los Santos Vagos', 'Marabunta Grande', 'The Bloods Street Gang', 'Russian Mafia', 'Yakuza', 'La Cosa Nostra', 'Armenian Mafia', 'Mexican Mafia', 'Байкеры / Клуб'],
+  'Гос. фракция': ['LSPD (Полиция)', 'LSSD / BCSD (Шерифы)', 'FIB (Федеральное Бюро)', 'SANG / Army (Армия)', 'GOV (Правительство)', 'EMS (Медики)', 'Weazel News (СМИ)', 'SASPA (Федеральная тюрьма)']
+};
+
+const RULES_DATA = {
+  majestic: {
+    text: '<b>Majestic RP — Основные положения:</b><br><br>• Запрещён DM, DB, SK, TK, PG и уход от РП (выход из игры при задержании/ограблении).<br>• Крайм-действия в зелёных зонах (ЗЗ) строго запрещены.<br>• Ограбления и похищения проводятся строго по регламенту количества участников и времени суток.',
+    forum: 'forum.majestic-rp' + '.ru'
+  },
+  gta5rp: {
+    text: '<b>GTA 5 RP — Основные положения:</b><br><br>• Обязательно наличие IC-причины для открытия огня.<br>• Запрещено использование стороннего ПО, редуксов без кустов/текстур и багоюз.<br>• Отыгровки /me, /do, /try должны соответствовать логике RP.',
+    forum: 'forum.gta5rp' + '.com'
+  },
+  radmir: {
+    text: '<b>Radmir RP — Основные положения:</b><br><br>• Соблюдение правил дорожного движения и адекватного вождения (NonRP Drive запрещён).<br>• Запрещены оскорбления родных, розжиг и обман игроков при обмене имуществом.',
+    forum: 'forum.radmirv' + '.com'
+  },
+  arizonav: {
+    text: '<b>Arizona V — Основные положения:</b><br><br>• Соблюдение правил войны за территории, аирдропы и бизнесы.<br>• Запрещён слив склада фракции/семьи и махинации с игровой валютой.',
+    forum: 'forum.arizona-v' + '.com'
+  }
+};
+
+let currentUser = null, isAdmin = false, isMedia = false;
+let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [] };
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => { el.style.display = 'none'; }, 3200);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  closeDock();
+}
+
+// === ВЫДВИЖНОЕ МЕНЮ ===
+let dockPinned = false;
+function openDock() { document.getElementById('dockWrap').classList.add('open'); }
+function closeDock() { if (!dockPinned) document.getElementById('dockWrap').classList.remove('open'); }
+function toggleDock() {
+  dockPinned = !dockPinned;
+  document.getElementById('dockWrap').classList.toggle('open', dockPinned);
+}
+function setDockPos(pos) {
+  const w = document.getElementById('dockWrap');
+  const btn = document.getElementById('dockToggleBtn');
+  w.className = 'dock-wrap dock-' + pos;
+  const arrows = { left: '❯', right: '❮', top: '▼', bottom: '▲' };
+  btn.textContent = arrows[pos] || '❯';
+  localStorage.setItem('rphub_dock', pos);
+  toast('Расположение меню обновлено');
+}
+
+// === ТЕМА И ПАРОЛЬ ===
+const THEMES = {
+  default: { '--bg': '#0b0e14', '--panel': '#131823', '--panel-2': '#1a2130', '--border': '#252f44', '--accent': '#5865F2' },
+  oled:    { '--bg': '#000000', '--panel': '#0a0a0d', '--panel-2': '#141419', '--border': '#22222a', '--accent': '#6366f1' },
+  emerald: { '--bg': '#07110e', '--panel': '#0e1d18', '--panel-2': '#152922', '--border': '#213d33', '--accent': '#10b981' },
+  crimson: { '--bg': '#12080c', '--panel': '#1d0e14', '--panel-2': '#29141d', '--border': '#42202e', '--accent': '#f43f5e' }
+};
+function setTheme(name) {
+  const t = THEMES[name] || THEMES.default;
+  Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  localStorage.setItem('rphub_theme', name);
+  toast('Тема оформления применена');
+}
+function savePinCode() {
+  const val = document.getElementById('newPinInput').value.trim();
+  if (!val) return toast('Введите пароль или PIN');
+  localStorage.setItem('rphub_pin', val);
+  document.getElementById('newPinInput').value = '';
+  toast('Локальный пароль установлен!');
+}
+function clearPinCode() {
+  localStorage.removeItem('rphub_pin');
+  toast('Пароль снят');
+}
+function checkPinUnlock() {
+  const saved = localStorage.getItem('rphub_pin');
+  const inp = document.getElementById('pinUnlockInput').value;
+  if (inp === saved) {
+    document.getElementById('pinLockScreen').style.display = 'none';
+    toast('Доступ открыт');
+  } else {
+    toast('Неверный пароль!');
+  }
+}
+
+// === СПИСКИ СЕРВЕРОВ И ФРАКЦИЙ ===
+function updateServerSelect(projId, srvId, selectedVal = '') {
+  const proj = document.getElementById(projId).value;
+  const list = SERVERS[proj] || ['Server #1'];
+  const sel = document.getElementById(srvId);
+  sel.innerHTML = list.map(s => `<option value="${esc(s)}" ${s === selectedVal ? 'selected' : ''}>${esc(s)}</option>`).join('');
+}
+function updateOrgSelect(typeId, wrapId, nameId) {
+  const t = document.getElementById(typeId).value;
+  const wrap = document.getElementById(wrapId);
+  const sel = document.getElementById(nameId);
+  if (FRACTIONS[t]) {
+    wrap.style.display = 'block';
+    sel.innerHTML = FRACTIONS[t].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+function updateLeaderOrgUI() {
+  const t = document.getElementById('leadOrgType').value;
+  const famWrap = document.getElementById('leadFamNameWrap');
+  const fracWrap = document.getElementById('leadFracSelectWrap');
+  const fracSel = document.getElementById('leadFracSelect');
+  if (t === 'Семья') {
+    famWrap.style.display = 'block';
+    fracWrap.style.display = 'none';
+  } else {
+    famWrap.style.display = 'none';
+    fracWrap.style.display = 'block';
+    fracSel.innerHTML = (FRACTIONS[t] || []).map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  }
+}
+
+// === СЖАТИЕ ФОТО ДЛЯ АНКЕТЫ ===
+function compressImage(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve('');
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 720;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => resolve('');
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// === DISCORD AUTH И ЗАЩИТА ОТ ГОСТЕЙ ===
+async function loginDiscord() {
+  await sb.auth.signInWithOAuth({
+    provider: 'discord',
+    options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.members.read' }
+  });
+}
+async function logoutDiscord() {
+  await sb.auth.signOut();
+  currentUser = null; isAdmin = false; isMedia = false;
+  updateAuthUI();
+  toast('Вы вышли из аккаунта');
+}
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && session.user) await applySession(session);
+  else updateAuthUI();
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    if (session && session.user) await applySession(session);
+  });
+}
+async function applySession(session) {
+  const meta = session.user.user_metadata || {};
+  const tag = (meta.full_name || meta.name || meta.user_name || session.user.email || 'Player').trim();
+  const avatar = meta.avatar_url || ('https:' + SL + 'cdn.discordapp' + '.com' + S1 + 'embed' + S1 + 'avatars' + S1 + '0.png');
+  currentUser = { id: session.user.id, tag, tagLower: tag.toLowerCase(), avatar };
+  isAdmin = ADMIN_TAGS.includes(currentUser.tagLower);
+  isMedia = isAdmin;
+  if (session.provider_token) {
+    try {
+      const url = 'https:' + SL + 'discord' + '.com' + S1 + 'api' + S1 + 'v10' + S1 + 'users' + S1 + '@me' + S1 + 'guilds' + S1 + GUILD_ID + S1 + 'member';
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${session.provider_token}` } });
+      if (res.ok) {
+        const member = await res.json();
+        if (Array.isArray(member.roles) && member.roles.includes(MEDIA_ROLE_ID)) isMedia = true;
+      }
+    } catch (e) {}
+  }
+  updateAuthUI(); renderAll();
+}
+function updateAuthUI() {
+  const area = document.getElementById('authArea');
+  const gate = document.getElementById('authGateScreen');
+  document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('mediaFormBox').style.display = isMedia ? 'block' : 'none';
+  document.getElementById('promoFormBox').style.display = isMedia ? 'block' : 'none';
+
+  if (!currentUser) {
+    gate.style.display = 'flex';
+    area.innerHTML = `<button class="btn btn-primary" onclick="loginDiscord()">Войти через Discord</button>`;
+    return;
+  }
+  gate.style.display = 'none';
+  const badges = `${isAdmin ? '<span class="badge badge-admin">Admin</span>' : ''}${(!isAdmin && isMedia) ? '<span class="badge badge-media">@media</span>' : ''}`;
+  area.innerHTML = `<div class="user-pill"><img src="${currentUser.avatar}" alt=""><b>${esc(currentUser.tag)}</b>${badges}<button class="btn" style="padding:3px 8px;font-size:11px;" onclick="logoutDiscord()">Выйти</button></div>`;
+}
+function requireAuth() {
+  if (!currentUser) { toast('Сначала войдите через Discord!'); loginDiscord(); return false; }
+  return true;
+}
+
+// === ОБЛАКО SUPABASE ===
+async function syncFromCloud(manual = false) {
+  try {
+    const { data, error } = await sb.from('rp_hub_store').select('data').eq('id', 'main').single();
+    if (!error && data && data.data) { store = Object.assign(store, data.data); renderAll(); if (manual) toast('Данные обновлены из облака'); }
+  } catch (e) {}
+}
+async function saveToCloud() {
+  renderAll();
+  try { await sb.from('rp_hub_store').upsert({ id: 'main', data: store }); } catch (e) {}
+}
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+
+// === ДЕЙСТВИЯ ===
+async function addResume() {
+  if (!requireAuth()) return;
+  const nick = document.getElementById('resNick').value.trim(), desc = document.getElementById('resDesc').value.trim();
+  if (!nick || !desc) return toast('Заполните ник и описание');
+  const orgType = document.getElementById('resOrgType').value;
+  const orgName = FRACTIONS[orgType] ? document.getElementById('resOrgName').value : '';
+  const photoFile = document.getElementById('resPhoto').files[0];
+  const photo = await compressImage(photoFile);
+
+  store.resumes.unshift({
+    id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
+    project: document.getElementById('resProject').value,
+    server: document.getElementById('resServer').value,
+    targetOrg: orgName ? `${orgType}: ${orgName}` : orgType,
+    nick, prime: document.getElementById('resPrime').value.trim() || 'Свободный',
+    desc, photo
+  });
+  document.getElementById('resNick').value = '';
+  document.getElementById('resDesc').value = '';
+  document.getElementById('resPhoto').value = '';
+  await saveToCloud(); toast('Анкета опубликована!');
+}
+
+async function respondResume(id) {
+  if (!requireAuth()) return;
+  const item = store.resumes.find(r => r.id === id);
+  if (!item) return;
+  store.apps.unshift({ id: Date.now(), fromTag: currentUser.tag, toTag: item.authorTag, targetNick: item.nick, project: item.project, date: new Date().toLocaleString('ru-RU') });
+  await saveToCloud(); toast(`Отклик отправлен игроку ${item.authorTag}`);
+}
+
+async function saveProfile() {
+  if (!requireAuth()) return;
+  store.profiles[currentUser.id] = {
+    tag: currentUser.tag, avatar: currentUser.avatar,
+    project: document.getElementById('profProject').value,
+    server: document.getElementById('profServer').value,
+    nick: document.getElementById('profNick').value.trim(),
+    fam: document.getElementById('profFam').value.trim(),
+    bio: document.getElementById('profBio').value.trim()
+  };
+  await saveToCloud(); toast('Игровой паспорт сохранён!');
+}
+
+async function addFamily() {
+  if (!requireAuth()) return;
+  const orgType = document.getElementById('leadOrgType').value;
+  const name = orgType === 'Семья' ? document.getElementById('leadName').value.trim() : document.getElementById('leadFracSelect').value;
+  if (!name) return toast('Укажите название семьи или фракции');
+  const proj = document.getElementById('leadProject').value;
+  const srv = document.getElementById('leadServer').value;
+  store.families.unshift({
+    id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
+    orgType, name, srv: `${proj} • ${srv}`,
+    type: document.getElementById('leadType').value,
+    req: document.getElementById('leadReq').value.trim(), votes: 1
+  });
+  document.getElementById('leadName').value = '';
+  document.getElementById('leadReq').value = '';
+  await saveToCloud(); toast('Карточка размещена!');
+}
+
+async function voteFamily(id) {
+  if (!requireAuth()) return;
+  const f = store.families.find(x => x.id === id);
+  if (f) { f.votes = (f.votes || 0) + 1; await saveToCloud(); toast('Голос учтён!'); }
+}
+
+async function addMedia() {
+  if (!requireAuth() || !isMedia) return toast('Доступно только с ролью @media');
+  const name = document.getElementById('medName').value.trim(), url = document.getElementById('medUrl').value.trim();
+  if (!name || !url) return toast('Укажите ник и ссылку');
+  store.media.unshift({ id: Date.now(), authorId: currentUser.id, name, plat: document.getElementById('medPlat').value, url, promo: document.getElementById('medPromo').value.trim() });
+  document.getElementById('medName').value = ''; document.getElementById('medUrl').value = '';
+  await saveToCloud(); toast('Стример добавлен!');
+}
+
+async function addBlacklist() {
+  if (!requireAuth()) return;
+  const target = document.getElementById('blTarget').value.trim(), reason = document.getElementById('blReason').value.trim();
+  if (!target || !reason) return toast('Укажите нарушителя и причину');
+  store.blacklist.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, target, srv: document.getElementById('blSrv').value.trim() || 'Не указан', proof: document.getElementById('blProof').value.trim(), reason });
+  document.getElementById('blTarget').value = ''; document.getElementById('blReason').value = '';
+  await saveToCloud(); toast('Запись добавлена в ЧС');
+}
+
+async function addPromo() {
+  if (!requireAuth() || !isMedia) return toast('Доступно только с ролью @media');
+  const code = document.getElementById('prCode').value.trim();
+  if (!code) return toast('Введите промокод');
+  store.promos.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, project: document.getElementById('prProject').value, code, bonus: document.getElementById('prBonus').value.trim() || 'Стартовый бонус' });
+  document.getElementById('prCode').value = '';
+  await saveToCloud(); toast('Промокод добавлен!');
+}
+
+async function addEvent() {
+  if (!requireAuth()) return;
+  const title = document.getElementById('evTitle').value.trim();
+  if (!title) return toast('Введите название сбора');
+  store.events.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, title, time: document.getElementById('evTime').value.trim() || 'Скоро', place: document.getElementById('evPlace').value.trim() || 'Респаун' });
+  document.getElementById('evTitle').value = '';
+  await saveToCloud(); toast('Сбор создан!');
+}
+
+async function addFeedback() {
+  if (!requireAuth()) return;
+  const text = document.getElementById('fbText').value.trim();
+  if (!text) return toast('Введите текст');
+  store.feedback.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, type: document.getElementById('fbType').value, text });
+  document.getElementById('fbText').value = '';
+  await saveToCloud(); toast('Спасибо за обратную связь!');
+}
+
+async function deleteItem(collection, id) {
+  store[collection] = store[collection].filter(x => x.id !== id);
+  await saveToCloud(); toast('Удалено');
+}
+
+function calcProfit() {
+  const buy = Number(document.getElementById('calcBuy').value) || 0, sell = Number(document.getElementById('calcSell').value) || 0, tax = Number(document.getElementById('calcTax').value) || 0;
+  const net = Math.round(sell * (1 - tax / 100) - buy);
+  const el = document.getElementById('calcResult');
+  el.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+  el.textContent = `Чистая прибыль: ${net >= 0 ? '+' : ''}${net.toLocaleString('ru-RU')} $`;
+}
+
+function showRule(key, el) {
+  document.querySelectorAll('#sec-rules .subtab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const item = RULES_DATA[key];
+  document.getElementById('rulesContent').innerHTML = '<div>' + item.text + '</div><div style="margin-top:14px;"><button class="btn btn-primary" onclick="go(\'' + item.forum + '\')">🔗 Открыть официальный форум с правилами</button></div>';
+}
+
+const timerIntervals = {};
+function startTimer(id, seconds) {
+  clearInterval(timerIntervals[id]);
+  let left = seconds;
+  const el = document.getElementById(id);
+  timerIntervals[id] = setInterval(() => {
+    left--;
+    if (left <= 0) { clearInterval(timerIntervals[id]); el.textContent = '00:00'; toast('Таймер завершён!'); return; }
+    el.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+  }, 1000);
+}
+function resetTimer(id, seconds) {
+  clearInterval(timerIntervals[id]);
+  document.getElementById(id).textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:00`;
+}
+function canDel(item) { return isAdmin || (currentUser && item.authorId === currentUser.id); }
+function renderAll() {
+  const filterProj = document.getElementById('filterProject').value;
+  const filteredRes = store.resumes.filter(r => filterProj === 'ALL' || r.project === filterProj);
+
+  document.getElementById('resumesList').innerHTML = filteredRes.length ? filteredRes.map(r => {
+    const imgHtml = r.photo ? '<img src="' + r.photo + '" class="card-img" alt="">' : '';
+    const orgHtml = r.targetOrg ? '<div class="muted" style="color:var(--accent);font-weight:600;">Ищет: ' + esc(r.targetOrg) + '</div>' : '';
+    const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
+    return '<div class="card">' + imgHtml + '<div class="card-top"><b>' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + delHtml + '</div></div>';
+  }).join('') : '<div class="muted">Анкет пока нет. Будьте первым!</div>';
+
+  document.getElementById('appsList').innerHTML = store.apps.length ? store.apps.map(a =>
+    '<div class="card"><b>Отклик на: ' + esc(a.targetNick) + ' (' + esc(a.project) + ')</b><div class="muted">От: ' + esc(a.fromTag) + ' → Кому: ' + esc(a.toTag) + '</div><div class="muted">' + esc(a.date) + '</div></div>'
+  ).join('') : '<div class="muted">Заявок пока нет.</div>';
+
+  const myProf = currentUser ? store.profiles[currentUser.id] : null;
+  if (myProf) {
+    document.getElementById('profProject').value = myProf.project || 'Majestic RP';
+    updateServerSelect('profProject', 'profServer', myProf.server || '');
+    document.getElementById('profNick').value = myProf.nick || '';
+    document.getElementById('profFam').value = myProf.fam || '';
+    document.getElementById('profBio').value = myProf.bio || '';
+    document.getElementById('profilePreview').innerHTML = '<b>Ваш паспорт: ' + esc(myProf.nick || myProf.tag) + '</b><div class="muted">' + esc(myProf.project) + ' • ' + esc(myProf.server) + ' • Семья/Фракция: ' + esc(myProf.fam || 'Нет') + '</div><p>' + esc(myProf.bio) + '</p>';
+  } else {
+    document.getElementById('profilePreview').innerHTML = '<div class="muted">Паспорт ещё не заполнен.</div>';
+  }
+
+  document.getElementById('familiesList').innerHTML = store.families.length ? store.families.map(f => {
+    const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn" onclick="voteFamily(' + f.id + ')">👍 Голос (' + (f.votes || 0) + ')</button>' + delHtml + '</div></div>';
+  }).join('') : '<div class="muted">Карточек семей и фракций пока нет.</div>';
+
+  const sortedFams = [...store.families].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  document.getElementById('topFamList').innerHTML = sortedFams.length ? sortedFams.map((f, i) =>
+    '<div class="card"><div class="card-top"><b>#' + (i + 1) + ' ' + esc(f.name) + '</b><span class="tag">👍 ' + (f.votes || 0) + '</span></div><div class="muted">' + esc(f.orgType || 'Семья') + ' • ' + esc(f.srv) + ' • ' + esc(f.type) + '</div></div>'
+  ).join('') : '<div class="muted">Рейтинг пока пуст.</div>';
+
+  document.getElementById('mediaList').innerHTML = store.media.length ? store.media.map(m => {
+    const delHtml = canDel(m) ? '<button class="btn btn-danger" onclick="deleteItem(\'media\',' + m.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>' + esc(m.name) + '</b><span class="tag">' + esc(m.plat) + '</span></div><div class="muted">' + esc(m.promo) + '</div><div style="display:flex;gap:8px;margin-top:auto;"><a class="btn btn-primary" href="' + esc(m.url) + '" target="_blank" rel="noopener">Смотреть канал</a>' + delHtml + '</div></div>';
+  }).join('') : '<div class="muted">Стримеры пока не добавлены.</div>';
+
+  const profList = Object.values(store.profiles);
+  document.getElementById('topPlayersList').innerHTML = profList.length ? profList.map(p =>
+    '<div class="card"><b>' + esc(p.nick || p.tag) + '</b><div class="muted">' + esc(p.project) + ' • ' + esc(p.server) + ' • Семья/Фракция: ' + esc(p.fam || 'Нет') + '</div><p>' + esc(p.bio) + '</p></div>'
+  ).join('') : '<div class="muted">Игроки ещё не заполнили паспорта.</div>';
+
+  document.getElementById('blacklistList').innerHTML = store.blacklist.length ? store.blacklist.map(b => {
+    const proofHtml = b.proof ? '<a class="btn" href="' + esc(b.proof) + '" target="_blank" rel="noopener">Доказательства</a>' : '';
+    const delHtml = canDel(b) ? '<button class="btn btn-danger" onclick="deleteItem(\'blacklist\',' + b.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>⛔ ' + esc(b.target) + '</b><span class="tag">' + esc(b.srv) + '</span></div><div class="muted">Добавил: ' + esc(b.authorTag) + '</div><p>' + esc(b.reason) + '</p><div style="display:flex;gap:8px;margin-top:auto;">' + proofHtml + delHtml + '</div></div>';
+  }).join('') : '<div class="muted">Список нарушителей пуст.</div>';
+
+  document.getElementById('promosList').innerHTML = store.promos.length ? store.promos.map(p => {
+    const delHtml = canDel(p) ? '<button class="btn btn-danger" onclick="deleteItem(\'promos\',' + p.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>🎁 ' + esc(p.code) + '</b><span class="tag">' + esc(p.project) + '</span></div><div class="muted">' + esc(p.bonus) + '</div><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="navigator.clipboard.writeText(\'' + esc(p.code) + '\');toast(\'Промокод скопирован!\')">Скопировать</button>' + delHtml + '</div></div>';
+  }).join('') : '<div class="muted">Промокодов пока нет.</div>';
+
+  document.getElementById('eventsList').innerHTML = store.events.length ? store.events.map(e => {
+    const delHtml = canDel(e) ? '<button class="btn btn-danger" style="margin-top:auto;" onclick="deleteItem(\'events\',' + e.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>⚔️ ' + esc(e.title) + '</b><span class="tag">' + esc(e.time) + '</span></div><div class="muted">Место/снаряга: ' + esc(e.place) + ' • Организатор: ' + esc(e.authorTag) + '</div>' + delHtml + '</div>';
+  }).join('') : '<div class="muted">Активных сборов пока нет.</div>';
+
+  document.getElementById('feedbackList').innerHTML = store.feedback.length ? store.feedback.map(f => {
+    const delHtml = canDel(f) ? '<button class="btn btn-danger" style="margin-top:auto;" onclick="deleteItem(\'feedback\',' + f.id + ')">Удалить</button>' : '';
+    return '<div class="card"><div class="card-top"><b>' + esc(f.type) + '</b><span class="tag">' + esc(f.authorTag) + '</span></div><p>' + esc(f.text) + '</p>' + delHtml + '</div>';
+  }).join('') : '<div class="muted">Отзывов пока нет.</div>';
+}
+
+if (localStorage.getItem('rphub_pin')) {
+  document.getElementById('pinLockScreen').style.display = 'flex';
+}
+setTheme(localStorage.getItem('rphub_theme') || 'default');
+setDockPos(localStorage.getItem('rphub_dock') || 'left');
+updateServerSelect('resProject', 'resServer');
+updateServerSelect('profProject', 'profServer');
+updateServerSelect('leadProject', 'leadServer');
+updateLeaderOrgUI();
+showRule('majestic', document.querySelector('#sec-rules .subtab'));
+renderAll();
+initAuth();
+syncFromCloud();
+</script>
+</body>
+</html>
