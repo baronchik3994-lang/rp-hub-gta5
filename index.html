@@ -114,7 +114,7 @@
     <div>RP-<span>HUB</span></div>
   </div>
   <div class="header-actions">
-    <button class="btn" onclick="go('discord'+'.gg'+String.fromCharCode(47)+'QdAGRAJME')">💬 Наш Discord</button>
+  
     <button class="btn btn-gold" onclick="go('www.donationalerts'+'.com'+String.fromCharCode(47)+'c'+String.fromCharCode(47)+'baron_qer')">💰 Поддержать</button>
     <button class="btn" onclick="openModal('socialsModal')">🌐 Соцсети автора</button>
     <div id="authArea"><button class="btn btn-primary" onclick="loginDiscord()">Войти через Discord</button></div>
@@ -321,11 +321,39 @@
   <section id="sec-blacklist" class="section">
     <div class="sec-header"><div class="sec-title">⛔ Чёрный список (ЧС Кидал и сливщиков)</div></div>
     <div class="form-box">
-      <div class="form-grid">
-        <div><label>Ник / Static ID / Discord нарушителя</label><input id="blTarget" placeholder="Scammer #99999 / user#0000"></div>
-        <div><label>Проект / Сервер</label><input id="blSrv" placeholder="Majestic RP"></div>
-        <div><label>Ссылка на доказательства (откат / скрин)</label><input id="blProof" placeholder="Ссылка на видео или скрин"></div>
+           <div class="form-grid">
+        <div>
+          <label>Ник / Static ID / Discord нарушителя</label>
+          <input id="blTarget" placeholder="Scammer #99999 / user#0000">
+        </div>
+        <div>
+          <label>Проект</label>
+          <select id="blProject" onchange="updateServerSelect('blProject','blServer')">
+            <option value="Majestic RP">Majestic RP</option>
+            <option value="GTA 5 RP">GTA 5 RP</option>
+            <option value="Radmir RP">Radmir RP</option>
+            <option value="Arizona V">Arizona V</option>
+          </select>
+        </div>
+        <div>
+          <label>Сервер</label>
+          <select id="blServer"></select>
+        </div>
+        <div>
+          <label>Ссылка на откат (YouTube / Imgur и т.д.)</label>
+          <input id="blProof" placeholder="Вставьте ссылку...">
+        </div>
+        <div>
+          <label>Или загрузите скриншот (обязательна ссылка ИЛИ скрин)</label>
+          <input type="file" id="blPhoto" accept="image/*" style="display:none;" onchange="onBlPhotoSelect(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn" style="width:100%;justify-content:center;border-style:dashed;" onclick="document.getElementById('blPhoto').click()">📷 Загрузить скрин</button>
+            <button type="button" id="blPhotoClear" class="btn btn-danger" style="display:none;padding:8px 10px;" onclick="clearBlPhoto()" title="Убрать скрин">✕</button>
+          </div>
+          <div id="blPhotoName" class="muted" style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
       </div>
+
       <div style="margin-bottom:12px;"><label>Причина внесения в ЧС</label><textarea id="blReason" placeholder="Слив склада, обман при обмене..."></textarea></div>
       <button class="btn btn-danger" onclick="addBlacklist()">Добавить в ЧС</button>
     </div>
@@ -810,14 +838,45 @@ async function addMedia() {
   await saveToCloud(); toast('Стример добавлен!');
 }
 
+function onBlPhotoSelect(inp) {
+  const file = inp.files[0];
+  document.getElementById('blPhotoName').textContent = file ? '📎 ' + file.name : '';
+  document.getElementById('blPhotoClear').style.display = file ? 'inline-flex' : 'none';
+}
+function clearBlPhoto() {
+  document.getElementById('blPhoto').value = '';
+  document.getElementById('blPhotoName').textContent = '';
+  document.getElementById('blPhotoClear').style.display = 'none';
+}
+
 async function addBlacklist() {
   if (!requireAuth()) return;
-  const target = document.getElementById('blTarget').value.trim(), reason = document.getElementById('blReason').value.trim();
-  if (!target || !reason) return toast('Укажите нарушителя и причину');
-  store.blacklist.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, target, srv: document.getElementById('blSrv').value.trim() || 'Не указан', proof: document.getElementById('blProof').value.trim(), reason });
-  document.getElementById('blTarget').value = ''; document.getElementById('blReason').value = '';
+  const target = document.getElementById('blTarget').value.trim();
+  const reason = document.getElementById('blReason').value.trim();
+  const proof = document.getElementById('blProof').value.trim();
+  const proj = document.getElementById('blProject').value;
+  const srv = document.getElementById('blServer').value;
+  const photoFile = document.getElementById('blPhoto').files[0];
+
+  if (!target || !reason || !proj || !srv) return toast('Укажите нарушителя, проект, сервер и причину');
+  const isValidUrl = (proof.startsWith('http' + SL) || proof.startsWith('https' + SL)) && proof.includes('.');
+  if (!isValidUrl && !photoFile) {
+    return toast('Прикрепите реальную ссылку на откат или загрузите скриншот!');
+  }
+
+  const photo = await compressImage(photoFile);
+  store.blacklist.unshift({
+    id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
+    target, srv: `${proj} • ${srv}`,
+    proof: isValidUrl ? proof : '', photo, reason
+  });
+  document.getElementById('blTarget').value = '';
+  document.getElementById('blReason').value = '';
+  document.getElementById('blProof').value = '';
+  clearBlPhoto();
   await saveToCloud(); toast('Запись добавлена в ЧС');
 }
+
 
 async function addPromo() {
   if (!requireAuth() || !isMedia) return toast('Доступно только с ролью @media');
@@ -930,10 +989,12 @@ function renderAll() {
   ).join('') : '<div class="muted">Игроки ещё не заполнили паспорта.</div>';
 
   document.getElementById('blacklistList').innerHTML = store.blacklist.length ? store.blacklist.map(b => {
-    const proofHtml = b.proof ? '<a class="btn" href="' + esc(b.proof) + '" target="_blank" rel="noopener">Доказательства</a>' : '';
+    const imgHtml = b.photo ? '<img src="' + b.photo + '" class="card-img" alt="Доказательство">' : '';
+    const proofHtml = b.proof ? '<a class="btn" href="' + esc(b.proof) + '" target="_blank" rel="noopener">🔗 Откат / Ссылка</a>' : '';
     const delHtml = canDel(b) ? '<button class="btn btn-danger" onclick="deleteItem(\'blacklist\',' + b.id + ')">Удалить</button>' : '';
-    return '<div class="card"><div class="card-top"><b>⛔ ' + esc(b.target) + '</b><span class="tag">' + esc(b.srv) + '</span></div><div class="muted">Добавил: ' + esc(b.authorTag) + '</div><p>' + esc(b.reason) + '</p><div style="display:flex;gap:8px;margin-top:auto;">' + proofHtml + delHtml + '</div></div>';
+    return '<div class="card">' + imgHtml + '<div class="card-top"><b>⛔ ' + esc(b.target) + '</b><span class="tag">' + esc(b.srv) + '</span></div><div class="muted">Добавил: ' + esc(b.authorTag) + '</div><p>' + esc(b.reason) + '</p><div style="display:flex;gap:8px;margin-top:auto;">' + proofHtml + delHtml + '</div></div>';
   }).join('') : '<div class="muted">Список нарушителей пуст.</div>';
+
 
   document.getElementById('promosList').innerHTML = store.promos.length ? store.promos.map(p => {
     const delHtml = canDel(p) ? '<button class="btn btn-danger" onclick="deleteItem(\'promos\',' + p.id + ')">Удалить</button>' : '';
@@ -959,6 +1020,8 @@ setDockPos(localStorage.getItem('rphub_dock') || 'left');
 updateServerSelect('resProject', 'resServer');
 updateServerSelect('profProject', 'profServer');
 updateServerSelect('leadProject', 'leadServer');
+  updateServerSelect('blProject', 'blServer');
+
 updateLeaderOrgUI();
 showRule('majestic', document.querySelector('#sec-rules .subtab'));
 renderAll();
