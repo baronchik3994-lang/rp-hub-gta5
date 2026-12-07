@@ -638,7 +638,7 @@ function compressImage(file) {
 async function loginDiscord() {
   await sb.auth.signInWithOAuth({
     provider: 'discord',
-    options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify email guilds.members.read' }
+    options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'identify guilds.members.read' }
   });
 }
 async function logoutDiscord() {
