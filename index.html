@@ -186,7 +186,16 @@
         </div>
         <div><label>Игровой ник / Статик</label><input id="resNick" placeholder="Baronchik #12345"></div>
         <div><label>Возраст / Прайм-тайм</label><input id="resPrime" placeholder="18 лет, 17:00 - 23:00 МСК"></div>
-        <div><label>Фотография / Скрин статистики (необяз.)</label><input type="file" id="resPhoto" accept="image/*" style="padding:6px;"></div>
+        <div>
+  <label>Фотография / Скрин статистики (необяз.)</label>
+  <input type="file" id="resPhoto" accept="image/*" style="display:none;" onchange="onPhotoSelect(this)">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button type="button" class="btn" style="width:100%;justify-content:center;border-style:dashed;" onclick="document.getElementById('resPhoto').click()">📷 Добавить фото</button>
+    <button type="button" id="resPhotoClear" class="btn btn-danger" style="display:none;padding:8px 10px;" onclick="clearResPhoto()" title="Убрать фото">✕</button>
+  </div>
+  <div id="resPhotoName" class="muted" style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+</div>
+
       </div>
       <div style="margin-bottom:12px;"><label>О себе / Навыки / Опыт</label><textarea id="resDesc" placeholder="Опыт в семьях/фракциях, стрельба, откаты..."></textarea></div>
       <button class="btn btn-primary" onclick="addResume()">Опубликовать анкету</button>
@@ -711,6 +720,17 @@ async function saveToCloud() {
 function esc(str) {
   return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
 }
+function onPhotoSelect(inp) {
+  const file = inp.files[0];
+  document.getElementById('resPhotoName').textContent = file ? '📎 ' + file.name : '';
+  document.getElementById('resPhotoClear').style.display = file ? 'inline-flex' : 'none';
+}
+function clearResPhoto() {
+  document.getElementById('resPhoto').value = '';
+  document.getElementById('resPhotoName').textContent = '';
+  document.getElementById('resPhotoClear').style.display = 'none';
+
+}
 
 // === ДЕЙСТВИЯ ===
 async function addResume() {
@@ -732,7 +752,7 @@ async function addResume() {
   });
   document.getElementById('resNick').value = '';
   document.getElementById('resDesc').value = '';
-  document.getElementById('resPhoto').value = '';
+  clearResPhoto();
   await saveToCloud(); toast('Анкета опубликована!');
 }
 
