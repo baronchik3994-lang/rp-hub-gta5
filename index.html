@@ -146,17 +146,31 @@
 
 <main>
   <section id="sec-resumes" class="section active">
-    <div class="sec-header">
-      <div class="sec-title">📋 Анкеты игроков</div>
-      <select id="filterProject" style="width:auto;" onchange="renderAll()">
-        <option value="ALL">Все проекты</option>
-        <option value="Majestic RP">Majestic RP</option>
-        <option value="GTA 5 RP">GTA 5 RP</option>
-        <option value="Radmir RP">Radmir RP</option>
-        <option value="Arizona V">Arizona V</option>
-      </select>
+       <div class="sec-header">
+      <div class="sec-title">📋 Анкеты игроков и набор в семьи/фракции</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="filterRoleType" style="width:auto;" onchange="renderAll()">
+          <option value="ALL">Все объявления</option>
+          <option value="PLAYER">Только игроки</option>
+          <option value="LEADER">Только набор (Лидеры)</option>
+        </select>
+        <select id="filterProject" style="width:auto;" onchange="renderAll()">
+          <option value="ALL">Все проекты</option>
+          <option value="Majestic RP">Majestic RP</option>
+          <option value="GTA 5 RP">GTA 5 RP</option>
+          <option value="Radmir RP">Radmir RP</option>
+          <option value="Arizona V">Arizona V</option>
+        </select>
+      </div>
     </div>
-    <div class="form-box">
+
+    <div class="subtabs" style="margin-bottom:14px;">
+      <div class="subtab active" id="tabPostPlayer" onclick="switchPostMode('PLAYER')">👤 Я игрок (ищу семью / фракцию)</div>
+      <div class="subtab" id="tabPostLeader" onclick="switchPostMode('LEADER')">👑 Я лидер (набор в семью / фракцию)</div>
+    </div>
+
+    <!-- Форма игрока -->
+    <div id="playerPostBox" class="form-box">
       <div class="form-grid">
         <div>
           <label>Проект</label>
@@ -167,10 +181,7 @@
             <option value="Arizona V">Arizona V</option>
           </select>
         </div>
-        <div>
-          <label>Сервер</label>
-          <select id="resServer"></select>
-        </div>
+        <div><label>Сервер</label><select id="resServer"></select></div>
         <div>
           <label>Куда ищу вступление</label>
           <select id="resOrgType" onchange="updateOrgSelect('resOrgType','resOrgNameWrap','resOrgName')">
@@ -180,27 +191,68 @@
             <option value="Любая организация">Любая организация</option>
           </select>
         </div>
-        <div id="resOrgNameWrap" style="display:none;">
-          <label>Желаемая фракция</label>
-          <select id="resOrgName"></select>
-        </div>
+        <div id="resOrgNameWrap" style="display:none;"><label>Желаемая фракция</label><select id="resOrgName"></select></div>
         <div><label>Игровой ник / Статик</label><input id="resNick" placeholder="Baronchik #12345"></div>
         <div><label>Возраст / Прайм-тайм</label><input id="resPrime" placeholder="18 лет, 17:00 - 23:00 МСК"></div>
         <div>
-  <label>Фотография / Скрин статистики (необяз.)</label>
-  <input type="file" id="resPhoto" accept="image/*" style="display:none;" onchange="onPhotoSelect(this)">
-  <div style="display:flex;align-items:center;gap:8px;">
-    <button type="button" class="btn" style="width:100%;justify-content:center;border-style:dashed;" onclick="document.getElementById('resPhoto').click()">📷 Добавить фото</button>
-    <button type="button" id="resPhotoClear" class="btn btn-danger" style="display:none;padding:8px 10px;" onclick="clearResPhoto()" title="Убрать фото">✕</button>
-  </div>
-  <div id="resPhotoName" class="muted" style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-</div>
-
+          <label>Фотография / Скрин статистики (необяз.)</label>
+          <input type="file" id="resPhoto" accept="image/*" style="display:none;" onchange="onPhotoSelect(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn" style="width:100%;justify-content:center;border-style:dashed;" onclick="document.getElementById('resPhoto').click()">📷 Добавить фото</button>
+            <button type="button" id="resPhotoClear" class="btn btn-danger" style="display:none;padding:8px 10px;" onclick="clearResPhoto()" title="Убрать фото">✕</button>
+          </div>
+          <div id="resPhotoName" class="muted" style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
       </div>
       <div style="margin-bottom:12px;"><label>О себе / Навыки / Опыт</label><textarea id="resDesc" placeholder="Опыт в семьях/фракциях, стрельба, откаты..."></textarea></div>
-      <button class="btn btn-primary" onclick="addResume()">Опубликовать анкету</button>
+      <button class="btn btn-primary" onclick="addResume()">Опубликовать анкету игрока</button>
     </div>
+
+    <!-- Форма лидера -->
+    <div id="leaderPostBox" class="form-box" style="display:none;">
+            <div id="leaderVerifyBanner" style="background:rgba(234,179,8,0.12);border:1px solid var(--yellow);border-radius:8px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <span style="font-size:13px;color:#fde047;">⚠️ Публикация набора доступна только игрокам с ролью <b>Лидер фамы</b> или <b>Лидер фракции</b> в нашем Discord.</span>
+        <button type="button" class="btn btn-gold" onclick="go('discord'+'.gg'+String.fromCharCode(47)+'QdAGRAJME')">💬 Подать заявку на Лидера в Discord</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Тип организации</label>
+          <select id="leadOrgType" onchange="updateLeaderOrgUI()">
+            <option value="Семья">Семья</option>
+            <option value="Крайм фракция">Крайм фракция</option>
+            <option value="Гос. фракция">Гос. фракция</option>
+          </select>
+        </div>
+        <div id="leadFamNameWrap"><label>Название семьи</label><input id="leadName" placeholder="Например: Nomadied Family"></div>
+        <div id="leadFracSelectWrap" style="display:none;"><label>Выберите фракцию</label><select id="leadFracSelect"></select></div>
+        <div>
+          <label>Проект</label>
+          <select id="leadProject" onchange="updateServerSelect('leadProject','leadServer')">
+            <option value="Majestic RP">Majestic RP</option>
+            <option value="GTA 5 RP">GTA 5 RP</option>
+            <option value="Radmir RP">Radmir RP</option>
+            <option value="Arizona V">Arizona V</option>
+          </select>
+        </div>
+        <div><label>Сервер</label><select id="leadServer"></select></div>
+        <div>
+          <label>Направление</label>
+          <select id="leadType">
+            <option value="Крайм (Капты / ВЗМ / Аирдропы)">Крайм (Капты / ВЗМ / Аирдропы)</option>
+            <option value="Гос. структуры (FIB / LSPD / GOV / EMS)">Гос. структуры (FIB / LSPD / GOV / EMS)</option>
+            <option value="Фарм / Бизнесы / Перекуп">Фарм / Бизнесы / Перекуп</option>
+            <option value="Медиа / Контент-семья">Медиа / Контент-семья</option>
+            <option value="Универсальная (Крайм + Гос + Фарм)">Универсальная (Крайм + Гос + Фарм)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;"><label>Требования к кандидатам</label><textarea id="leadReq" placeholder="Возраст 16+, микрофон, онлайн от 3 часов, откат стрельбы..."></textarea></div>
+      <button class="btn btn-primary" onclick="addFamily()">Опубликовать набор в семью / фракцию</button>
+    </div>
+
     <div id="resumesList" class="grid"></div>
+
   </section>
   <section id="sec-apps" class="section">
     <div class="sec-header"><div class="sec-title">📩 Мои заявки и отклики</div></div>
@@ -233,55 +285,15 @@
     <div id="profilePreview" class="card"></div>
   </section>
 
-  <section id="sec-leader" class="section">
-    <div class="sec-header"><div class="sec-title">👑 Кабинет Лидера (набор в семью / фракцию)</div></div>
-    <div class="form-box">
-      <div class="form-grid">
-        <div>
-          <label>Тип организации</label>
-          <select id="leadOrgType" onchange="updateLeaderOrgUI()">
-            <option value="Семья">Семья</option>
-            <option value="Крайм фракция">Крайм фракция</option>
-            <option value="Гос. фракция">Гос. фракция</option>
-          </select>
-        </div>
-        <div id="leadFamNameWrap">
-          <label>Название семьи</label>
-          <input id="leadName" placeholder="Например: Nomadied Family">
-        </div>
-        <div id="leadFracSelectWrap" style="display:none;">
-          <label>Выберите фракцию</label>
-          <select id="leadFracSelect"></select>
-        </div>
-        <div>
-          <label>Проект</label>
-          <select id="leadProject" onchange="updateServerSelect('leadProject','leadServer')">
-            <option value="Majestic RP">Majestic RP</option>
-            <option value="GTA 5 RP">GTA 5 RP</option>
-            <option value="Radmir RP">Radmir RP</option>
-            <option value="Arizona V">Arizona V</option>
-          </select>
-        </div>
-        <div>
-          <label>Сервер</label>
-          <select id="leadServer"></select>
-        </div>
-        <div>
-          <label>Направление</label>
-          <select id="leadType">
-            <option value="Крайм (Капты / ВЗМ / Аирдропы)">Крайм (Капты / ВЗМ / Аирдропы)</option>
-            <option value="Гос. структуры (FIB / LSPD / GOV / EMS)">Гос. структуры (FIB / LSPD / GOV / EMS)</option>
-            <option value="Фарм / Бизнесы / Перекуп">Фарм / Бизнесы / Перекуп</option>
-            <option value="Медиа / Контент-семья">Медиа / Контент-семья</option>
-            <option value="Универсальная (Крайм + Гос + Фарм)">Универсальная (Крайм + Гос + Фарм)</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-bottom:12px;"><label>Требования к кандидатам</label><textarea id="leadReq" placeholder="Возраст 16+, микрофон, онлайн от 3 часов, откат стрельбы..."></textarea></div>
-      <button class="btn btn-primary" onclick="addFamily()">Разместить карточку</button>
+    <section id="sec-leader" class="section">
+    <div class="sec-header">
+      <div class="sec-title">👑 Кабинет Лидера</div>
+      <button class="btn btn-primary" onclick="switchTab('resumes', document.querySelector('.nav-item')); switchPostMode('LEADER');">+ Создать набор в Анкетах</button>
     </div>
+    <p class="muted" style="margin-bottom:16px;">Публикация новых объявлений о наборе перенесена в общий раздел «Анкеты игроков» (вкладка «Я лидер»). Здесь отображаются активные карточки наборов и входящие отклики кандидатов.</p>
     <div id="familiesList" class="grid"></div>
   </section>
+
 
   <section id="sec-media" class="section">
     <div class="sec-header"><div class="sec-title">🎥 Стримеры и Медиа-партнёры</div><span class="muted">Добавление доступно роли @media</span></div>
@@ -512,6 +524,8 @@ const ADMIN_TAGS = ['xatashi nomadied', 'baron_qer', '495.49'];
 
 const GUILD_ID = '1575024546048909345';
 const MEDIA_ROLE_ID = '1575824145655140402';
+const FAM_LEADER_ROLE_ID = '1575826816839450654';
+const FRAC_LEADER_ROLE_ID = '1575827554382778379';
 
 const SERVERS = {
   'Majestic RP': ['New York', 'Detroit', 'Chicago', 'San Francisco', 'Atlanta', 'San Diego', 'Los Angeles', 'Miami', 'Las Vegas', 'Washington', 'Dallas', 'Boston', 'Houston', 'Seattle', 'Phoenix', 'Denver', 'Portland', 'Orlando', 'Cleveland','Memphis'],
@@ -544,7 +558,8 @@ const RULES_DATA = {
   }
 };
 
-let currentUser = null, isAdmin = false, isMedia = false;
+let currentUser = null, isAdmin = false, isMedia = false, isFamLeader = false, isFracLeader = false;
+
 let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [] };
 
 function toast(msg) {
@@ -682,7 +697,8 @@ async function loginDiscord() {
 }
 async function logoutDiscord() {
   await sb.auth.signOut();
-  currentUser = null; isAdmin = false; isMedia = false;
+    currentUser = null; isAdmin = false; isMedia = false; isFamLeader = false; isFracLeader = false;
+
   updateAuthUI();
   toast('Вы вышли из аккаунта');
 }
@@ -700,14 +716,20 @@ async function applySession(session) {
   const avatar = meta.avatar_url || ('https:' + SL + 'cdn.discordapp' + '.com' + S1 + 'embed' + S1 + 'avatars' + S1 + '0.png');
   currentUser = { id: session.user.id, tag, tagLower: tag.toLowerCase(), avatar };
   isAdmin = ADMIN_TAGS.includes(currentUser.tagLower);
-  isMedia = isAdmin;
+    isMedia = isAdmin; isFamLeader = isAdmin; isFracLeader = isAdmin;
+
   if (session.provider_token) {
     try {
       const url = 'https:' + SL + 'discord' + '.com' + S1 + 'api' + S1 + 'v10' + S1 + 'users' + S1 + '@me' + S1 + 'guilds' + S1 + GUILD_ID + S1 + 'member';
       const res = await fetch(url, { headers: { Authorization: `Bearer ${session.provider_token}` } });
       if (res.ok) {
         const member = await res.json();
-        if (Array.isArray(member.roles) && member.roles.includes(MEDIA_ROLE_ID)) isMedia = true;
+               if (Array.isArray(member.roles)) {
+          if (member.roles.includes(MEDIA_ROLE_ID)) isMedia = true;
+          if (member.roles.includes(FAM_LEADER_ROLE_ID)) isFamLeader = true;
+          if (member.roles.includes(FRAC_LEADER_ROLE_ID)) isFracLeader = true;
+        }
+
       }
     } catch (e) {}
   }
@@ -719,6 +741,8 @@ function updateAuthUI() {
   document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('mediaFormBox').style.display = isMedia ? 'block' : 'none';
   document.getElementById('promoFormBox').style.display = isMedia ? 'block' : 'none';
+  const banner = document.getElementById('leaderVerifyBanner');
+  if (banner) banner.style.display = (isAdmin || isFamLeader || isFracLeader) ? 'none' : 'flex';
 
   if (!currentUser) {
     gate.style.display = 'flex';
@@ -726,7 +750,8 @@ function updateAuthUI() {
     return;
   }
   gate.style.display = 'none';
-  const badges = `${isAdmin ? '<span class="badge badge-admin">Admin</span>' : ''}${(!isAdmin && isMedia) ? '<span class="badge badge-media">@media</span>' : ''}`;
+   const badges = `${isAdmin ? '<span class="badge badge-admin">Admin</span>' : ''}${(!isAdmin && isMedia) ? '<span class="badge badge-media">@media</span>' : ''}${(!isAdmin && isFracLeader) ? '<span class="badge" style="background:#eab308;color:#000;">Лидер фракции</span>' : ''}${(!isAdmin && isFamLeader) ? '<span class="badge" style="background:#22c55e;color:#000;">Лидер фамы</span>' : ''}`;
+
   area.innerHTML = `<div class="user-pill"><img src="${currentUser.avatar}" alt=""><b>${esc(currentUser.tag)}</b>${badges}<button class="btn" style="padding:3px 8px;font-size:11px;" onclick="logoutDiscord()">Выйти</button></div>`;
 }
 function requireAuth() {
@@ -758,6 +783,12 @@ function clearResPhoto() {
   document.getElementById('resPhotoName').textContent = '';
   document.getElementById('resPhotoClear').style.display = 'none';
 
+}
+function switchPostMode(mode) {
+  document.getElementById('tabPostPlayer').classList.toggle('active', mode === 'PLAYER');
+  document.getElementById('tabPostLeader').classList.toggle('active', mode === 'LEADER');
+  document.getElementById('playerPostBox').style.display = mode === 'PLAYER' ? 'block' : 'none';
+  document.getElementById('leaderPostBox').style.display = mode === 'LEADER' ? 'block' : 'none';
 }
 
 // === ДЕЙСТВИЯ ===
@@ -792,7 +823,15 @@ async function respondResume(id) {
   await saveToCloud(); toast(`Отклик отправлен игроку ${item.authorTag}`);
 }
 
+async function respondFamily(id) {
+  if (!requireAuth()) return;
+  const item = store.families.find(f => f.id === id);
+  if (!item) return;
+  store.apps.unshift({ id: Date.now(), fromTag: currentUser.tag, toTag: item.authorTag, targetNick: 'Набор: ' + item.name, project: item.srv, date: new Date().toLocaleString('ru-RU') });
+  await saveToCloud(); toast('Заявка на вступление отправлена лидеру ' + item.authorTag);
+}
 async function saveProfile() {
+
   if (!requireAuth()) return;
   store.profiles[currentUser.id] = {
     tag: currentUser.tag, avatar: currentUser.avatar,
@@ -808,6 +847,13 @@ async function saveProfile() {
 async function addFamily() {
   if (!requireAuth()) return;
   const orgType = document.getElementById('leadOrgType').value;
+    if (orgType === 'Семья' && !isFamLeader && !isAdmin) {
+    return toast('Для набора в Семью нужна роль «Лидер фамы» в нашем Discord!');
+  }
+  if (orgType !== 'Семья' && !isFracLeader && !isAdmin) {
+    return toast('Для набора во Фракцию нужна роль «Лидер фракции» в нашем Discord!');
+  }
+
   const name = orgType === 'Семья' ? document.getElementById('leadName').value.trim() : document.getElementById('leadFracSelect').value;
   if (!name) return toast('Укажите название семьи или фракции');
   const proj = document.getElementById('leadProject').value;
@@ -943,14 +989,27 @@ function resetTimer(id, seconds) {
 function canDel(item) { return isAdmin || (currentUser && item.authorId === currentUser.id); }
 function renderAll() {
   const filterProj = document.getElementById('filterProject').value;
-  const filteredRes = store.resumes.filter(r => filterProj === 'ALL' || r.project === filterProj);
+  const filterRole = document.getElementById('filterRoleType').value;
 
-  document.getElementById('resumesList').innerHTML = filteredRes.length ? filteredRes.map(r => {
-    const imgHtml = r.photo ? '<img src="' + r.photo + '" class="card-img" alt="">' : '';
-    const orgHtml = r.targetOrg ? '<div class="muted" style="color:var(--accent);font-weight:600;">Ищет: ' + esc(r.targetOrg) + '</div>' : '';
-    const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
-    return '<div class="card">' + imgHtml + '<div class="card-top"><b>' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + delHtml + '</div></div>';
-  }).join('') : '<div class="muted">Анкет пока нет. Будьте первым!</div>';
+  const playerCards = (filterRole === 'ALL' || filterRole === 'PLAYER')
+    ? store.resumes.filter(r => filterProj === 'ALL' || r.project === filterProj).map(r => {
+        const imgHtml = r.photo ? '<img src="' + r.photo + '" class="card-img" alt="">' : '';
+        const orgHtml = r.targetOrg ? '<div class="muted" style="color:var(--accent);font-weight:600;">Ищет: ' + esc(r.targetOrg) + '</div>' : '';
+        const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
+        return '<div class="card">' + imgHtml + '<div class="card-top"><b>👤 ' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + delHtml + '</div></div>';
+      })
+    : [];
+
+  const leaderCards = (filterRole === 'ALL' || filterRole === 'LEADER')
+    ? store.families.filter(f => filterProj === 'ALL' || (f.srv || '').startsWith(filterProj)).map(f => {
+        const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
+        return '<div class="card" style="border-color:rgba(88,101,242,0.45);"><div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + delHtml + '</div></div>';
+      })
+    : [];
+
+  const allFeed = [...leaderCards, ...playerCards];
+  document.getElementById('resumesList').innerHTML = allFeed.length ? allFeed.join('') : '<div class="muted">Объявлений пока нет. Будьте первым!</div>';
+
 
   document.getElementById('appsList').innerHTML = store.apps.length ? store.apps.map(a =>
     '<div class="card"><b>Отклик на: ' + esc(a.targetNick) + ' (' + esc(a.project) + ')</b><div class="muted">От: ' + esc(a.fromTag) + ' → Кому: ' + esc(a.toTag) + '</div><div class="muted">' + esc(a.date) + '</div></div>'
