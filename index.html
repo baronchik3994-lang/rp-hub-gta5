@@ -925,8 +925,19 @@ function clearLeadPhoto() {
 async function addFamily() {
   if (!requireAuth()) return;
   const orgType = document.getElementById('leadOrgType').value;
-      const srv = document.getElementById('leadServer').value;
+  if (orgType === 'Семья' && !isFamLeader && !isAdmin) {
+    return toast('Для набора в Семью нужна роль «Лидер фамы» в нашем Discord!');
+  }
+  if (orgType !== 'Семья' && !isFracLeader && !isAdmin) {
+    return toast('Для набора во Фракцию нужна роль «Лидер фракции» в нашем Discord!');
+  }
+
+  const name = orgType === 'Семья' ? document.getElementById('leadName').value.trim() : document.getElementById('leadFracSelect').value;
+  if (!name) return toast('Укажите название семьи или фракции');
+  const proj = document.getElementById('leadProject').value;
+  const srv = document.getElementById('leadServer').value;
   const photo = await compressImage(document.getElementById('leadPhoto').files[0]);
+
   store.families.unshift({
     id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
     orgType, name, srv: `${proj} • ${srv}`,
@@ -936,16 +947,6 @@ async function addFamily() {
   document.getElementById('leadName').value = '';
   document.getElementById('leadReq').value = '';
   clearLeadPhoto();
-
-  const srv = document.getElementById('leadServer').value;
-  store.families.unshift({
-    id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
-    orgType, name, srv: `${proj} • ${srv}`,
-    type: document.getElementById('leadType').value,
-    req: document.getElementById('leadReq').value.trim(), votes: 1
-  });
-  document.getElementById('leadName').value = '';
-  document.getElementById('leadReq').value = '';
   await saveToCloud(); toast('Карточка размещена!');
 }
 
