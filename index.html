@@ -70,7 +70,8 @@
   label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
   input, select, textarea { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none; }
   input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { min-height: 75px; resize: vertical; }
+    textarea { height: 85px; min-height: 70px; max-height: 220px; resize: vertical; width: 100%; max-width: 100%; box-sizing: border-box; }
+
   .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .subtab { padding: 8px 15px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
   .subtab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -247,6 +248,16 @@
             <option value="Универсальная (Крайм + Гос + Фарм)">Универсальная (Крайм + Гос + Фарм)</option>
           </select>
         </div>
+                <div>
+          <label>Фото / Баннер семьи или фракции (необяз.)</label>
+          <input type="file" id="leadPhoto" accept="image/*" style="display:none;" onchange="onLeadPhotoSelect(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="btn" style="width:100%;justify-content:center;border-style:dashed;" onclick="document.getElementById('leadPhoto').click()">📷 Добавить фото</button>
+            <button type="button" id="leadPhotoClear" class="btn btn-danger" style="display:none;padding:8px 10px;" onclick="clearLeadPhoto()" title="Убрать фото">✕</button>
+          </div>
+          <div id="leadPhotoName" class="muted" style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+
       </div>
       <div style="margin-bottom:12px;"><label>Требования к кандидатам</label><textarea id="leadReq" placeholder="Возраст 16+, микрофон, онлайн от 3 часов, откат стрельбы..."></textarea></div>
       <button class="btn btn-primary" onclick="addFamily()">Опубликовать набор в семью / фракцию</button>
@@ -900,20 +911,32 @@ async function saveProfile() {
   };
   await saveToCloud(); toast('Игровой паспорт сохранён!');
 }
+function onLeadPhotoSelect(inp) {
+  const file = inp.files[0];
+  document.getElementById('leadPhotoName').textContent = file ? '📎 ' + file.name : '';
+  document.getElementById('leadPhotoClear').style.display = file ? 'inline-flex' : 'none';
+}
+function clearLeadPhoto() {
+  document.getElementById('leadPhoto').value = '';
+  document.getElementById('leadPhotoName').textContent = '';
+  document.getElementById('leadPhotoClear').style.display = 'none';
+}
 
 async function addFamily() {
   if (!requireAuth()) return;
   const orgType = document.getElementById('leadOrgType').value;
-    if (orgType === 'Семья' && !isFamLeader && !isAdmin) {
-    return toast('Для набора в Семью нужна роль «Лидер фамы» в нашем Discord!');
-  }
-  if (orgType !== 'Семья' && !isFracLeader && !isAdmin) {
-    return toast('Для набора во Фракцию нужна роль «Лидер фракции» в нашем Discord!');
-  }
+      const srv = document.getElementById('leadServer').value;
+  const photo = await compressImage(document.getElementById('leadPhoto').files[0]);
+  store.families.unshift({
+    id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
+    orgType, name, srv: `${proj} • ${srv}`,
+    type: document.getElementById('leadType').value,
+    req: document.getElementById('leadReq').value.trim(), photo, votes: 1
+  });
+  document.getElementById('leadName').value = '';
+  document.getElementById('leadReq').value = '';
+  clearLeadPhoto();
 
-  const name = orgType === 'Семья' ? document.getElementById('leadName').value.trim() : document.getElementById('leadFracSelect').value;
-  if (!name) return toast('Укажите название семьи или фракции');
-  const proj = document.getElementById('leadProject').value;
   const srv = document.getElementById('leadServer').value;
   store.families.unshift({
     id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag,
@@ -1057,12 +1080,14 @@ function renderAll() {
       })
     : [];
 
-  const leaderCards = (filterRole === 'ALL' || filterRole === 'LEADER')
+   const leaderCards = (filterRole === 'ALL' || filterRole === 'LEADER')
     ? store.families.filter(f => filterProj === 'ALL' || (f.srv || '').startsWith(filterProj)).map(f => {
+        const imgHtml = f.photo ? '<img src="' + f.photo + '" class="card-img" alt="">' : '';
         const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
-        return '<div class="card" style="border-color:rgba(88,101,242,0.45);"><div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + delHtml + '</div></div>';
+        return '<div class="card" style="border-color:rgba(88,101,242,0.45);">' + imgHtml + '<div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + delHtml + '</div></div>';
       })
     : [];
+
 
   const allFeed = [...leaderCards, ...playerCards];
   document.getElementById('resumesList').innerHTML = allFeed.length ? allFeed.join('') : '<div class="muted">Объявлений пока нет. Будьте первым!</div>';
