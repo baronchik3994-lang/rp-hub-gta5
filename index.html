@@ -127,7 +127,8 @@
     <div class="nav-item active" onclick="switchTab('resumes',this)">📋 Анкеты игроков</div>
     <div class="nav-item" onclick="switchTab('apps',this)">📩 Мои заявки</div>
     <div class="nav-item" onclick="switchTab('profile',this)">🪪 Личный кабинет</div>
-    <div class="nav-item" onclick="switchTab('leader',this)">👑 Кабинет Лидера</div>
+          <div class="nav-item" id="navLeader" style="display:none;" onclick="switchTab('leader',this)">👑 Состав и Управление</div>
+
     <div class="nav-item" onclick="switchTab('media',this)">🎥 Стримеры / Медиа</div>
     <div class="nav-item" onclick="switchTab('topfam',this)">🏆 Топ семей</div>
     <div class="nav-item" onclick="switchTab('topplayers',this)">⭐ Топ игроков</div>
@@ -285,14 +286,31 @@
     <div id="profilePreview" class="card"></div>
   </section>
 
-    <section id="sec-leader" class="section">
+     <section id="sec-leader" class="section">
     <div class="sec-header">
-      <div class="sec-title">👑 Кабинет Лидера</div>
+      <div class="sec-title">👑 Состав и Управление</div>
       <button class="btn btn-primary" onclick="switchTab('resumes', document.querySelector('.nav-item')); switchPostMode('LEADER');">+ Создать набор в Анкетах</button>
     </div>
-    <p class="muted" style="margin-bottom:16px;">Публикация новых объявлений о наборе перенесена в общий раздел «Анкеты игроков» (вкладка «Я лидер»). Здесь отображаются активные карточки наборов и входящие отклики кандидатов.</p>
-    <div id="familiesList" class="grid"></div>
+
+    <div class="form-box">
+      <h4 style="margin-bottom:10px;">➕ Добавить участника в состав вручную</h4>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div><label>Игровой ник / Статик</label><input id="memNick" placeholder="Baronchik #12345"></div>
+        <div><label>Discord тег</label><input id="memDiscord" placeholder="user#0000"></div>
+        <div><label>Ранг / Должность</label><input id="memRank" placeholder="Зам. лидера / Капт-состав / 5 ранг"></div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="addRosterMember()">Добавить в состав</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:18px 0 10px;">📩 Входящие заявки кандидатов</h3>
+    <div id="leaderAppsList" class="grid" style="margin-bottom:22px;"></div>
+
+    <h3 style="margin:18px 0 10px;">👥 Текущий состав организации</h3>
+    <div id="leaderRosterList" class="grid"></div>
   </section>
+
 
 
   <section id="sec-media" class="section">
@@ -560,7 +578,8 @@ const RULES_DATA = {
 
 let currentUser = null, isAdmin = false, isMedia = false, isFamLeader = false, isFracLeader = false;
 
-let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [] };
+let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [], roster: [] };
+
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -739,6 +758,9 @@ function updateAuthUI() {
   const area = document.getElementById('authArea');
   const gate = document.getElementById('authGateScreen');
   document.getElementById('navAdmin').style.display = isAdmin ? 'flex' : 'none';
+    const navLeader = document.getElementById('navLeader');
+  if (navLeader) navLeader.style.display = (isAdmin || isFamLeader || isFracLeader) ? 'flex' : 'none';
+
   document.getElementById('mediaFormBox').style.display = isMedia ? 'block' : 'none';
   document.getElementById('promoFormBox').style.display = isMedia ? 'block' : 'none';
   const banner = document.getElementById('leaderVerifyBanner');
@@ -830,6 +852,41 @@ async function respondFamily(id) {
   store.apps.unshift({ id: Date.now(), fromTag: currentUser.tag, toTag: item.authorTag, targetNick: 'Набор: ' + item.name, project: item.srv, date: new Date().toLocaleString('ru-RU') });
   await saveToCloud(); toast('Заявка на вступление отправлена лидеру ' + item.authorTag);
 }
+  async function handleLeaderApp(id, action) {
+  if (!requireAuth()) return;
+  const app = store.apps.find(a => a.id === id);
+  if (!app) return;
+  if (action === 'ACCEPT') {
+    app.status = 'Принят';
+    store.roster.unshift({
+      id: Date.now(), leaderId: currentUser.id, leaderTag: currentUser.tag,
+      nick: app.fromTag, discord: app.fromTag, rank: 'Новичок (' + app.targetNick + ')',
+      date: new Date().toLocaleDateString('ru-RU')
+    });
+    toast('Кандидат принят и добавлен в состав!');
+  } else {
+    app.status = 'Отклонён';
+    toast('Заявка отклонена');
+  }
+  await saveToCloud();
+}
+
+async function addRosterMember() {
+  if (!requireAuth()) return;
+  const nick = document.getElementById('memNick').value.trim();
+  const discord = document.getElementById('memDiscord').value.trim() || 'Не указан';
+  const rank = document.getElementById('memRank').value.trim() || 'Участник';
+  if (!nick) return toast('Укажите ник игрока');
+  store.roster.unshift({
+    id: Date.now(), leaderId: currentUser.id, leaderTag: currentUser.tag,
+    nick, discord, rank, date: new Date().toLocaleDateString('ru-RU')
+  });
+  document.getElementById('memNick').value = '';
+  document.getElementById('memDiscord').value = '';
+  document.getElementById('memRank').value = '';
+  await saveToCloud(); toast('Игрок добавлен в состав!');
+}
+
 async function saveProfile() {
 
   if (!requireAuth()) return;
@@ -1027,10 +1084,29 @@ function renderAll() {
     document.getElementById('profilePreview').innerHTML = '<div class="muted">Паспорт ещё не заполнен.</div>';
   }
 
-  document.getElementById('familiesList').innerHTML = store.families.length ? store.families.map(f => {
-    const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
-    return '<div class="card"><div class="card-top"><b>' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn" onclick="voteFamily(' + f.id + ')">👍 Голос (' + (f.votes || 0) + ')</button>' + delHtml + '</div></div>';
-  }).join('') : '<div class="muted">Карточек семей и фракций пока нет.</div>';
+    const myApps = store.apps.filter(a => isAdmin || (currentUser && a.toTag === currentUser.tag));
+  const leaderAppsEl = document.getElementById('leaderAppsList');
+  if (leaderAppsEl) {
+    leaderAppsEl.innerHTML = myApps.length ? myApps.map(a => {
+      const st = a.status || 'Ожидает';
+      const stColor = st === 'Принят' ? 'var(--green)' : (st === 'Отклонён' ? 'var(--red)' : 'var(--yellow)');
+      const btns = st === 'Ожидает'
+        ? '<button class="btn btn-primary" onclick="handleLeaderApp(' + a.id + ',\'ACCEPT\')">✅ Принять в состав</button><button class="btn btn-danger" onclick="handleLeaderApp(' + a.id + ',\'REJECT\')">❌ Отклонить</button>'
+        : '';
+      return '<div class="card"><div class="card-top"><b>👤 ' + esc(a.fromTag) + '</b><span class="tag" style="color:' + stColor + ';">' + esc(st) + '</span></div><div class="muted">Куда: ' + esc(a.targetNick) + ' • ' + esc(a.date) + '</div><div style="display:flex;gap:8px;margin-top:auto;">' + btns + '</div></div>';
+    }).join('') : '<div class="muted">Входящих заявок пока нет.</div>';
+  }
+
+  const myRoster = (store.roster || []).filter(m => isAdmin || (currentUser && m.leaderId === currentUser.id));
+  const rosterEl = document.getElementById('leaderRosterList');
+  if (rosterEl) {
+    rosterEl.innerHTML = myRoster.length ? myRoster.map(m => {
+      const canDelMem = isAdmin || (currentUser && m.leaderId === currentUser.id);
+      const delHtml = canDelMem ? '<button class="btn btn-danger" onclick="deleteItem(\'roster\',' + m.id + ')">Исключить</button>' : '';
+      return '<div class="card"><div class="card-top"><b>🛡 ' + esc(m.nick) + '</b><span class="tag">' + esc(m.rank) + '</span></div><div class="muted">Discord: ' + esc(m.discord) + ' • Принят: ' + esc(m.date) + '</div><div style="display:flex;gap:8px;margin-top:auto;">' + delHtml + '</div></div>';
+    }).join('') : '<div class="muted">Состав пока пуст.</div>';
+  }
+
 
   const sortedFams = [...store.families].sort((a, b) => (b.votes || 0) - (a.votes || 0));
   document.getElementById('topFamList').innerHTML = sortedFams.length ? sortedFams.map((f, i) =>
