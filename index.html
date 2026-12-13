@@ -1107,7 +1107,6 @@ function renderAll() {
     }).join('') : '<div class="muted">Состав пока пуст.</div>';
   }
 
-
   const sortedFams = [...store.families].sort((a, b) => (b.votes || 0) - (a.votes || 0));
   document.getElementById('topFamList').innerHTML = sortedFams.length ? sortedFams.map((f, i) =>
     '<div class="card"><div class="card-top"><b>#' + (i + 1) + ' ' + esc(f.name) + '</b><span class="tag">👍 ' + (f.votes || 0) + '</span></div><div class="muted">' + esc(f.orgType || 'Семья') + ' • ' + esc(f.srv) + ' • ' + esc(f.type) + '</div></div>'
