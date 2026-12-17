@@ -147,6 +147,13 @@
 </div>
 
 <main>
+      <div id="globalNoticeBar" style="display:none;background:linear-gradient(90deg,rgba(88,101,242,0.22),rgba(234,179,8,0.18));border:1px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:18px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:18px;">📢</span>
+        <span id="globalNoticeText" style="font-weight:600;font-size:14px;"></span>
+      </div>
+    </div>
+
   <section id="sec-resumes" class="section active">
        <div class="sec-header">
       <div class="sec-title">📋 Анкеты игроков и набор в семьи/фракции</div>
@@ -515,14 +522,71 @@
     </div>
   </section>
 
-  <section id="sec-admin" class="section">
-    <div class="sec-header"><div class="sec-title">🛡 Панель администратора</div></div>
-    <div class="card">
-      <p class="muted">Вы авторизованы как администратор RP-HUB. Во всех разделах вам доступны кнопки удаления любых записей.</p>
-      <div><button class="btn btn-primary" onclick="syncFromCloud(true)">🔄 Обновить данные из Supabase</button></div>
+   <section id="sec-admin" class="section">
+    <div class="sec-header">
+      <div class="sec-title">🛡️ Панель администратора</div>
+      <button class="btn btn-primary" onclick="syncFromCloud(true)">🔄 Обновить данные из Supabase</button>
+    </div>
+
+    <!-- 1. Статистика -->
+    <div id="adminStatsGrid" class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"></div>
+
+    <!-- 2. Глобальное объявление -->
+    <div class="form-box">
+      <h4 style="margin-bottom:10px;">📢 Глобальное объявление сверху сайта</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="admNoticeInput" placeholder="Например: Стрим на Twitch в 19:00 МСК! Розыгрыш 5000 MC!" style="flex:1;min-width:240px;">
+        <button class="btn btn-primary" onclick="saveGlobalNotice()">Опубликовать баннер</button>
+        <button class="btn btn-danger" onclick="clearGlobalNotice()">Скрыть баннер</button>
+      </div>
+    </div>
+
+    <!-- 3. Быстрая публикация Ивента или Промокода -->
+    <div class="form-grid" style="margin-bottom:18px;">
+      <div class="form-box" style="margin-bottom:0;">
+        <h4 style="margin-bottom:10px;">🏆 Добавить Мероприятие / Турнир</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="admEvTitle" placeholder="Название (Турнир 5x5 / Розыгрыш)">
+          <input id="admEvSrv" placeholder="Проект / Сервер (Majestic RP • Seattle)">
+          <input id="admEvPrize" placeholder="Призовой фонд (500.000$ / 2000 MC)">
+          <input id="admEvDate" placeholder="Дата и время (Суббота в 18:00 МСК)">
+          <button class="btn btn-primary" onclick="adminAddEvent()">Опубликовать ивент</button>
+        </div>
+      </div>
+
+      <div class="form-box" style="margin-bottom:0;">
+        <h4 style="margin-bottom:10px;">🎁 Добавить Промокод</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="admPromoCode" placeholder="Промокод (BARON)">
+          <input id="admPromoSrv" placeholder="Проект (Majestic RP / GTA 5 RP)">
+          <input id="admPromoBonus" placeholder="Бонус (VIP Platinum на 7 дней + 50.000$)">
+          <button class="btn btn-gold" onclick="adminAddPromo()">Опубликовать промокод</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Бан-лист по Discord -->
+    <div class="form-box">
+      <h4 style="margin-bottom:10px;">🔨 Бан-лист портала (блокировка по Discord-тегу)</h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="admBanTag" placeholder="Discord тег нарушителя (например: scammer123)" style="flex:1;min-width:200px;">
+        <input id="admBanReason" placeholder="Причина блокировки" style="flex:1;min-width:200px;">
+        <button class="btn btn-danger" onclick="adminBanUser()">Заблокировать</button>
+      </div>
+      <div id="adminBanList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+
+    <!-- 5. Глобальный поиск и очистка -->
+    <div class="form-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h4>🔍 Поиск и модерация всех записей</h4>
+        <button class="btn btn-danger" onclick="adminClearOldApps()">🗑 Очистить обработанные заявки</button>
+      </div>
+      <input id="admSearchInput" placeholder="Введите ник, Discord-тег или слово для поиска по анкетам, наборам и ЧС..." oninput="renderAdminPanel()" style="margin-bottom:12px;">
+      <div id="adminSearchResults" class="grid"></div>
     </div>
   </section>
-</main>
+
 
 <div id="socialsModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('socialsModal')">
   <div class="modal">
@@ -589,7 +653,8 @@ const RULES_DATA = {
 
 let currentUser = null, isAdmin = false, isMedia = false, isFamLeader = false, isFracLeader = false;
 
-let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [], roster: [] };
+let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [], roster: [], bans: [], notice: '' };
+
 
 
 function toast(msg) {
@@ -789,6 +854,11 @@ function updateAuthUI() {
 }
 function requireAuth() {
   if (!currentUser) { toast('Сначала войдите через Discord!'); loginDiscord(); return false; }
+  const ban = (store.bans || []).find(b => b.tag.toLowerCase() === currentUser.tagLower);
+  if (ban && !isAdmin) {
+    toast('Вы заблокированы на портале! Причина: ' + (ban.reason || 'Нарушение правил'));
+    return false;
+  }
   return true;
 }
 
@@ -1068,7 +1138,99 @@ function resetTimer(id, seconds) {
   document.getElementById(id).textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:00`;
 }
 function canDel(item) { return isAdmin || (currentUser && item.authorId === currentUser.id); }
+async function saveGlobalNotice() {
+  if (!isAdmin) return;
+  store.notice = document.getElementById('admNoticeInput').value.trim();
+  await saveToCloud(); toast(store.notice ? 'Объявление опубликовано!' : 'Баннер скрыт');
+}
+async function clearGlobalNotice() {
+  if (!isAdmin) return;
+  store.notice = '';
+  document.getElementById('admNoticeInput').value = '';
+  await saveToCloud(); toast('Баннер скрыт');
+}
+async function adminAddEvent() {
+  if (!isAdmin) return;
+  const title = document.getElementById('admEvTitle').value.trim();
+  const srv = document.getElementById('admEvSrv').value.trim();
+  const prize = document.getElementById('admEvPrize').value.trim();
+  const date = document.getElementById('admEvDate').value.trim();
+  if (!title || !srv) return toast('Укажите название и сервер ивента');
+  store.events.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, title, srv, prize: prize || 'Не указан', date: date || 'Скоро' });
+  document.getElementById('admEvTitle').value = ''; document.getElementById('admEvSrv').value = '';
+  document.getElementById('admEvPrize').value = ''; document.getElementById('admEvDate').value = '';
+  await saveToCloud(); toast('Мероприятие опубликовано!');
+}
+async function adminAddPromo() {
+  if (!isAdmin) return;
+  const code = document.getElementById('admPromoCode').value.trim();
+  const srv = document.getElementById('admPromoSrv').value.trim();
+  const bonus = document.getElementById('admPromoBonus').value.trim();
+  if (!code || !bonus) return toast('Укажите промокод и бонус');
+  store.promos.unshift({ id: Date.now(), authorId: currentUser.id, authorTag: currentUser.tag, code, srv: srv || 'Все проекты', bonus });
+  document.getElementById('admPromoCode').value = ''; document.getElementById('admPromoSrv').value = ''; document.getElementById('admPromoBonus').value = '';
+  await saveToCloud(); toast('Промокод опубликован!');
+}
+async function adminBanUser() {
+  if (!isAdmin) return;
+  const tag = document.getElementById('admBanTag').value.trim();
+  const reason = document.getElementById('admBanReason').value.trim() || 'Нарушение правил';
+  if (!tag) return toast('Введите Discord-тег нарушителя');
+  if (!store.bans) store.bans = [];
+  if (store.bans.some(b => b.tag.toLowerCase() === tag.toLowerCase())) return toast('Этот пользователь уже в бане');
+  store.bans.unshift({ id: Date.now(), tag, reason, date: new Date().toLocaleDateString('ru-RU') });
+  document.getElementById('admBanTag').value = ''; document.getElementById('admBanReason').value = '';
+  await saveToCloud(); toast('Пользователь ' + tag + ' заблокирован');
+}
+async function adminUnbanUser(id) {
+  if (!isAdmin) return;
+  store.bans = (store.bans || []).filter(b => b.id !== id);
+  await saveToCloud(); toast('Пользователь разблокирован');
+}
+async function adminClearOldApps() {
+  if (!isAdmin) return;
+  const before = store.apps.length;
+  store.apps = store.apps.filter(a => !a.status || a.status === 'Ожидает');
+  await saveToCloud(); toast('Удалено обработанных заявок: ' + (before - store.apps.length));
+}
+function renderAdminPanel() {
+  const statsEl = document.getElementById('adminStatsGrid');
+  if (statsEl) {
+    const items = [
+      { label: 'Анкет игроков', val: store.resumes.length, color: 'var(--accent)' },
+      { label: 'Наборов лидеров', val: store.families.length, color: 'var(--yellow)' },
+      { label: 'Записей в ЧС', val: store.blacklist.length, color: 'var(--red)' },
+      { label: 'Активных заявок', val: store.apps.length, color: 'var(--green)' },
+      { label: 'Промокодов / Ивентов', val: store.promos.length + ' / ' + store.events.length, color: '#a855f7' }
+    ];
+    statsEl.innerHTML = items.map(i => '<div class="card" style="text-align:center;padding:12px;"><div style="font-size:22px;font-weight:800;color:' + i.color + ';">' + i.val + '</div><div class="muted" style="font-size:12px;">' + i.label + '</div></div>').join('');
+  }
+  const banEl = document.getElementById('adminBanList');
+  if (banEl) {
+    banEl.innerHTML = (store.bans && store.bans.length) ? store.bans.map(b => '<span class="tag" style="display:inline-flex;align-items:center;gap:8px;border-color:var(--red);color:#fca5a5;">🔨 ' + esc(b.tag) + ' (' + esc(b.reason) + ') <b style="cursor:pointer;color:#fff;" onclick="adminUnbanUser(' + b.id + ')" title="Разбанить">✕</b></span>').join('') : '<span class="muted">Бан-лист пуст.</span>';
+  }
+  const resEl = document.getElementById('adminSearchResults');
+  const qEl = document.getElementById('admSearchInput');
+  if (resEl && qEl) {
+    const q = qEl.value.trim().toLowerCase();
+    const all = [
+      ...store.resumes.map(r => ({ type: 'resumes', badge: 'Анкета', title: r.nick, sub: r.authorTag + ' • ' + r.project, text: r.desc, id: r.id })),
+      ...store.families.map(f => ({ type: 'families', badge: 'Набор', title: f.name, sub: f.authorTag + ' • ' + f.srv, text: f.req, id: f.id })),
+      ...store.blacklist.map(b => ({ type: 'blacklist', badge: 'ЧС', title: b.target, sub: 'Добавил: ' + b.authorTag + ' • ' + b.srv, text: b.reason, id: b.id }))
+    ];
+    const filtered = q ? all.filter(x => (x.title + ' ' + x.sub + ' ' + x.text).toLowerCase().includes(q)) : all.slice(0, 9);
+    resEl.innerHTML = filtered.length ? filtered.map(x => '<div class="card"><div class="card-top"><b>[' + x.badge + '] ' + esc(x.title) + '</b><button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteItem(\'' + x.type + '\',' + x.id + ')">Удалить</button></div><div class="muted">' + esc(x.sub) + '</div><p style="font-size:12px;">' + esc(x.text) + '</p></div>').join('') : '<div class="muted">Ничего не найдено.</div>';
+  }
+}
+
 function renderAll() {
+  const noticeBar = document.getElementById('globalNoticeBar');
+  if (noticeBar) {
+    noticeBar.style.display = store.notice ? 'flex' : 'none';
+    if (store.notice) document.getElementById('globalNoticeText').textContent = store.notice;
+  }
+  if (isAdmin) renderAdminPanel();
+
   const filterProj = document.getElementById('filterProject').value;
   const filterRole = document.getElementById('filterRoleType').value;
 
