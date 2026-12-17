@@ -155,6 +155,46 @@
     </div>
 
   <section id="sec-resumes" class="section active">
+        <div id="heroBanner" style="background:linear-gradient(135deg, rgba(88,101,242,0.22) 0%, rgba(16,185,129,0.12) 50%, rgba(234,179,8,0.15) 100%); border:1px solid rgba(88,101,242,0.45); border-radius:14px; padding:24px; margin-bottom:20px; position:relative; overflow:hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+        <div style="max-width:620px;">
+          <div style="display:inline-block; background:rgba(88,101,242,0.25); color:#a5b4fc; font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; margin-bottom:10px;">
+            🔥 ЕДИНЫЙ РЕКРУТИНГ-ПОРТАЛ GTA 5 RP & MAJESTIC RP
+          </div>
+          <h1 style="font-size:24px; font-weight:800; line-height:1.25; margin-bottom:10px; color:#fff;">
+            Найди сильную семью, фракцию или лучших игроков в свой состав за 5 минут
+          </h1>
+          <p class="muted" style="font-size:14px; line-height:1.5; margin-bottom:16px;">
+            Никакого спама в общих чатах: проверенные лидеры с ролями из Discord, база кидал с откатами, единый паспорт игрока и быстрый отклик в один клик.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="switchPostMode('PLAYER'); document.getElementById('resNick').focus();">👤 Подать анкету игрока</button>
+            <button class="btn btn-gold" onclick="switchPostMode('LEADER'); document.getElementById('leadOrgType').focus();">👑 Открыть набор (Лидерам)</button>
+            <button class="btn" onclick="switchTab('blacklist', document.querySelectorAll('.nav-item')[3])">⛔ Проверить по ЧС</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; min-width:220px;">
+          <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center;">
+            <div id="heroStatPlayers" style="font-size:20px; font-weight:800; color:var(--accent);">0</div>
+            <div class="muted" style="font-size:11px;">Анкет игроков</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center;">
+            <div id="heroStatLeaders" style="font-size:20px; font-weight:800; color:var(--yellow);">0</div>
+            <div class="muted" style="font-size:11px;">Активных наборов</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center;">
+            <div id="heroStatBl" style="font-size:20px; font-weight:800; color:var(--red);">0</div>
+            <div class="muted" style="font-size:11px;">В базе ЧС</div>
+          </div>
+          <div style="background:rgba(15,23,42,0.65); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center;">
+            <div style="font-size:20px; font-weight:800; color:var(--green);">24/7</div>
+            <div class="muted" style="font-size:11px;">Проверка ролей DS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
        <div class="sec-header">
       <div class="sec-title">📋 Анкеты игроков и набор в семьи/фракции</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -585,6 +625,15 @@
       <input id="admSearchInput" placeholder="Введите ник, Discord-тег или слово для поиска по анкетам, наборам и ЧС..." oninput="renderAdminPanel()" style="margin-bottom:12px;">
       <div id="adminSearchResults" class="grid"></div>
     </div>
+         <!-- 6. Журнал аудита -->
+    <div class="form-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h4>📜 Журнал аудита (логи действий на портале)</h4>
+        <button class="btn btn-danger" onclick="adminClearLogs()">Очистить логи</button>
+      </div>
+      <div id="adminAuditLogs" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
   </section>
 
 
@@ -653,7 +702,8 @@ const RULES_DATA = {
 
 let currentUser = null, isAdmin = false, isMedia = false, isFamLeader = false, isFracLeader = false;
 
-let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [], roster: [], bans: [], notice: '' };
+let store = { resumes: [], apps: [], profiles: {}, families: [], media: [], blacklist: [], promos: [], events: [], feedback: [], roster: [], bans: [], notice: '', logs: [] };
+
 
 
 
@@ -874,6 +924,13 @@ async function saveToCloud() {
   try { await sb.from('rp_hub_store').upsert({ id: 'main', data: store }); } catch (e) {}
 }
 function esc(str) {
+  function addLog(action, details) {
+  if (!store.logs) store.logs = [];
+  const who = currentUser ? currentUser.tag : 'Гость';
+  store.logs.unshift({ id: Date.now() + Math.random(), time: new Date().toLocaleString('ru-RU'), who, action, details });
+  if (store.logs.length > 150) store.logs.length = 150;
+}
+
   return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
 }
 function onPhotoSelect(inp) {
@@ -915,6 +972,8 @@ async function addResume() {
   document.getElementById('resNick').value = '';
   document.getElementById('resDesc').value = '';
   clearResPhoto();
+  addLog('Создана анкета', nick + ' (' + document.getElementById('resProject').value + ')');
+
   await saveToCloud(); toast('Анкета опубликована!');
 }
 
@@ -1017,6 +1076,8 @@ async function addFamily() {
   document.getElementById('leadName').value = '';
   document.getElementById('leadReq').value = '';
   clearLeadPhoto();
+    addLog('Открыт набор (' + orgType + ')', name + ' (' + proj + ')');
+
   await saveToCloud(); toast('Карточка размещена!');
 }
 
@@ -1103,8 +1164,56 @@ async function addFeedback() {
 }
 
 async function deleteItem(collection, id) {
+  if (!store[collection]) return;
+  const target = store[collection].find(x => x.id === id);
+  if (target) {
+    const label = target.nick || target.name || target.target || target.title || target.code || ('ID ' + id);
+    addLog('Удаление (' + collection + ')', label);
+  }
   store[collection] = store[collection].filter(x => x.id !== id);
-  await saveToCloud(); toast('Удалено');
+  await saveToCloud(); toast('Удалено!');
+}
+
+async function adminEditItem(type, id) {
+  if (!isAdmin || !store[type]) return;
+  const item = store[type].find(x => x.id === id);
+  if (!item) return;
+
+  if (type === 'resumes') {
+    const newNick = prompt('Редактировать ник / статик:', item.nick);
+    if (newNick === null) return;
+    const newPrime = prompt('Редактировать прайм-тайм:', item.prime);
+    if (newPrime === null) return;
+    const newDesc = prompt('Редактировать описание анкеты:', item.desc);
+    if (newDesc === null) return;
+    item.nick = newNick.trim() || item.nick;
+    item.prime = newPrime.trim() || item.prime;
+    item.desc = newDesc.trim() || item.desc;
+    addLog('Редактирование анкеты', item.nick);
+  } else if (type === 'families') {
+    const newName = prompt('Редактировать название семьи/фракции:', item.name);
+    if (newName === null) return;
+    const newReq = prompt('Редактировать требования к кандидатам:', item.req);
+    if (newReq === null) return;
+    item.name = newName.trim() || item.name;
+    item.req = newReq.trim() || item.req;
+    addLog('Редактирование набора', item.name);
+  } else if (type === 'blacklist') {
+    const newTarget = prompt('Редактировать ник нарушителя:', item.target);
+    if (newTarget === null) return;
+    const newReason = prompt('Редактировать причину ЧС:', item.reason);
+    if (newReason === null) return;
+    item.target = newTarget.trim() || item.target;
+    item.reason = newReason.trim() || item.reason;
+    addLog('Редактирование ЧС', item.target);
+  }
+  await saveToCloud(); toast('Изменения сохранены!');
+}
+
+async function adminClearLogs() {
+  if (!isAdmin) return;
+  store.logs = [];
+  await saveToCloud(); toast('Журнал аудита очищен');
 }
 
 function calcProfit() {
@@ -1220,6 +1329,16 @@ function renderAdminPanel() {
     ];
     const filtered = q ? all.filter(x => (x.title + ' ' + x.sub + ' ' + x.text).toLowerCase().includes(q)) : all.slice(0, 9);
     resEl.innerHTML = filtered.length ? filtered.map(x => '<div class="card"><div class="card-top"><b>[' + x.badge + '] ' + esc(x.title) + '</b><button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deleteItem(\'' + x.type + '\',' + x.id + ')">Удалить</button></div><div class="muted">' + esc(x.sub) + '</div><p style="font-size:12px;">' + esc(x.text) + '</p></div>').join('') : '<div class="muted">Ничего не найдено.</div>';
+      const logsEl = document.getElementById('adminAuditLogs');
+  if (logsEl) {
+    logsEl.innerHTML = (store.logs && store.logs.length) ? store.logs.map(l =>
+      '<div style="background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;">' +
+        '<div><b style="color:var(--accent);">[' + esc(l.who) + ']</b> <b>' + esc(l.action) + ':</b> <span class="muted">' + esc(l.details) + '</span></div>' +
+        '<span class="muted" style="font-size:11px;">' + esc(l.time) + '</span>' +
+      '</div>'
+    ).join('') : '<div class="muted">Журнал событий пока пуст.</div>';
+  }
+
   }
 }
 
@@ -1230,6 +1349,13 @@ function renderAll() {
     if (store.notice) document.getElementById('globalNoticeText').textContent = store.notice;
   }
   if (isAdmin) renderAdminPanel();
+    const hp = document.getElementById('heroStatPlayers');
+  if (hp) {
+    hp.textContent = store.resumes.length;
+    document.getElementById('heroStatLeaders').textContent = store.families.length;
+    document.getElementById('heroStatBl').textContent = store.blacklist.length;
+  }
+
 
   const filterProj = document.getElementById('filterProject').value;
   const filterRole = document.getElementById('filterRoleType').value;
@@ -1239,16 +1365,18 @@ function renderAll() {
         const imgHtml = r.photo ? '<img src="' + r.photo + '" class="card-img" alt="">' : '';
         const orgHtml = r.targetOrg ? '<div class="muted" style="color:var(--accent);font-weight:600;">Ищет: ' + esc(r.targetOrg) + '</div>' : '';
         const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
-        return '<div class="card">' + imgHtml + '<div class="card-top"><b>👤 ' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + delHtml + '</div></div>';
-      })
+        const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
+        return '<div class="card">' + imgHtml + '<div class="card-top"><b>👤 ' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + editHtml + delHtml + '</div></div>';
+
     : [];
 
    const leaderCards = (filterRole === 'ALL' || filterRole === 'LEADER')
     ? store.families.filter(f => filterProj === 'ALL' || (f.srv || '').startsWith(filterProj)).map(f => {
         const imgHtml = f.photo ? '<img src="' + f.photo + '" class="card-img" alt="">' : '';
         const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
-        return '<div class="card" style="border-color:rgba(88,101,242,0.45);">' + imgHtml + '<div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + delHtml + '</div></div>';
-      })
+        const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
+
+
     : [];
 
 
