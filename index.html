@@ -913,17 +913,30 @@ function requireAuth() {
   return true;
 }
 
-// === ОБЛАКО SUPABASE ===
+// --- ОБЛАКО SUPABASE ---
+try {
+  const cached = localStorage.getItem('rphub_store_backup');
+  if (cached) Object.assign(store, JSON.parse(cached));
+} catch (e) {}
+
 async function syncFromCloud(manual = false) {
   try {
     const { data, error } = await sb.from('rp_hub_store').select('data').eq('id', 'main').single();
-    if (!error && data && data.data) { store = Object.assign(store, data.data); renderAll(); if (manual) toast('Данные обновлены из облака'); }
+    if (!error && data && data.data) {
+      store = Object.assign(store, data.data);
+      localStorage.setItem('rphub_store_backup', JSON.stringify(store));
+      renderAll();
+      if (manual) toast('Данные обновлены из облака');
+    }
   } catch (e) {}
 }
+
 async function saveToCloud() {
+  try { localStorage.setItem('rphub_store_backup', JSON.stringify(store)); } catch (e) {}
   renderAll();
   try { await sb.from('rp_hub_store').upsert({ id: 'main', data: store }); } catch (e) {}
 }
+
 function addLog(action, details) {
   if (!store.logs) store.logs = [];
   const who = currentUser ? currentUser.tag : 'Гость';
