@@ -923,16 +923,17 @@ async function saveToCloud() {
   renderAll();
   try { await sb.from('rp_hub_store').upsert({ id: 'main', data: store }); } catch (e) {}
 }
-function esc(str) {
-  function addLog(action, details) {
+function addLog(action, details) {
   if (!store.logs) store.logs = [];
   const who = currentUser ? currentUser.tag : 'Гость';
   store.logs.unshift({ id: Date.now() + Math.random(), time: new Date().toLocaleString('ru-RU'), who, action, details });
   if (store.logs.length > 150) store.logs.length = 150;
 }
 
-  return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+function esc(str) {
+  return String(str || '').replace(/[&<>'"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[m]));
 }
+
 function onPhotoSelect(inp) {
   const file = inp.files[0];
   document.getElementById('resPhotoName').textContent = file ? '📎 ' + file.name : '';
