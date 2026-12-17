@@ -1368,6 +1368,7 @@ function renderAll() {
         const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
 
         return '<div class="card">' + imgHtml + '<div class="card-top"><b>👤 ' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + editHtml + delHtml + '</div></div>';
+      })
 
     : [];
 
@@ -1380,6 +1381,7 @@ function renderAll() {
 
         return '<div class="card" style="border-color:rgba(88,101,242,0.45);">' + imgHtml + '<div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + editHtml + delHtml + '</div></div>';
 
+      })
 
     : [];
 
