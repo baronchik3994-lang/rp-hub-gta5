@@ -1364,17 +1364,21 @@ function renderAll() {
     ? store.resumes.filter(r => filterProj === 'ALL' || r.project === filterProj).map(r => {
         const imgHtml = r.photo ? '<img src="' + r.photo + '" class="card-img" alt="">' : '';
         const orgHtml = r.targetOrg ? '<div class="muted" style="color:var(--accent);font-weight:600;">Ищет: ' + esc(r.targetOrg) + '</div>' : '';
+        const editHtml = isAdmin ? '<button class="btn" onclick="adminEditItem(\'resumes\',' + r.id + ')" title="Изменить">✏️</button>' : '';
         const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
-        const delHtml = canDel(r) ? '<button class="btn btn-danger" onclick="deleteItem(\'resumes\',' + r.id + ')">Удалить</button>' : '';
+
         return '<div class="card">' + imgHtml + '<div class="card-top"><b>👤 ' + esc(r.nick) + '</b><span class="tag">' + esc(r.project) + ' • ' + esc(r.server) + '</span></div>' + orgHtml + '<div class="muted">Прайм: ' + esc(r.prime) + ' • Discord: ' + esc(r.authorTag) + '</div><p>' + esc(r.desc) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondResume(' + r.id + ')">Откликнуться</button>' + editHtml + delHtml + '</div></div>';
 
     : [];
 
    const leaderCards = (filterRole === 'ALL' || filterRole === 'LEADER')
     ? store.families.filter(f => filterProj === 'ALL' || (f.srv || '').startsWith(filterProj)).map(f => {
-        const imgHtml = f.photo ? '<img src="' + f.photo + '" class="card-img" alt="">' : '';
+              const imgHtml = f.photo ? '<img src="' + f.photo + '" class="card-img" alt="">' : '';
+
+               const editHtml = isAdmin ? '<button class="btn" onclick="adminEditItem(\'families\',' + f.id + ')" title="Изменить">✏️</button>' : '';
         const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
-        const delHtml = canDel(f) ? '<button class="btn btn-danger" onclick="deleteItem(\'families\',' + f.id + ')">Удалить</button>' : '';
+
+        return '<div class="card" style="border-color:rgba(88,101,242,0.45);">' + imgHtml + '<div class="card-top"><b>👑 Набор: ' + esc(f.name) + '</b><span class="tag">' + esc(f.orgType || 'Семья') + '</span></div><div class="muted">' + esc(f.srv) + ' • ' + esc(f.type) + ' • Лидер: ' + esc(f.authorTag) + '</div><p>' + esc(f.req) + '</p><div style="display:flex;gap:8px;margin-top:auto;"><button class="btn btn-primary" onclick="respondFamily(' + f.id + ')">Подать заявку</button><button class="btn" onclick="voteFamily(' + f.id + ')">👍 ' + (f.votes || 0) + '</button>' + editHtml + delHtml + '</div></div>';
 
 
     : [];
